@@ -369,7 +369,8 @@ body.locked .app,body.locked .mob{display:none}
 .userbtn{gap:8px;padding:4px 12px 4px 4px;height:40px}
 .userbtn .un{max-width:150px;overflow:hidden;text-overflow:ellipsis}
 .avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none;letter-spacing:.02em}
-.umenu{position:absolute;right:10px;top:calc(100% + 8px);width:min(290px,calc(100vw - 32px));padding:10px;border-radius:20px;background:var(--glass-strong);display:flex;flex-direction:column;gap:2px;z-index:30}
+.umenu{position:absolute;right:10px;top:calc(100% + 8px);width:min(290px,calc(100vw - 32px));padding:10px;border-radius:20px;background:var(--glass-strong);display:flex;flex-direction:column;gap:2px;z-index:30;max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.umenu > *{flex-shrink:0}
 .umenu a,.umenu button{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:12px;border:0;background:transparent;color:var(--ink);text-decoration:none;font:inherit;font-weight:500;cursor:pointer}
 .umenu a:hover,.umenu button:hover{background:var(--accent-soft)}
 .umenu .danger{color:var(--bad)}
@@ -914,6 +915,16 @@ function vistaGate() {
 }
 
 /* --- menú del usuario --- */
+/* El menú nunca se sale de la pantalla: su altura llega como mucho hasta la barra inferior del móvil (o el borde) y el resto se desplaza */
+function ajustarMenu() {
+  const um = $("#umenu"); if (!um || um.hidden) return;
+  um.style.maxHeight = "";
+  const top = um.getBoundingClientRect().top, mob = $("#mobnav"), vh = (window.visualViewport ? visualViewport.height : innerHeight);
+  const limite = mob && getComputedStyle(mob).display !== "none" ? mob.getBoundingClientRect().top : vh;
+  um.style.maxHeight = Math.max(160, Math.floor(limite - top - 10)) + "px";
+}
+addEventListener("resize", () => { if (ui.menu) ajustarMenu(); });
+if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (ui.menu) ajustarMenu(); });
 function vistaMenu() {
   const p = perfil(); if (!p) return "";
   const nombresRuta = { panel: "Panel", bodas: "Bodas", llamadas: "Registro de llamadas", reuniones: "Reuniones", calendario: "Calendario", disponibilidad: "Disponibilidad del equipo", estadisticas: "Estadísticas", ajustes: "Ajustes", equipo: "Equipo y permisos", accesos: "Historial de accesos", datos: "Base de datos" };
@@ -2369,6 +2380,7 @@ function renderNav() {
   $("#userbtn").innerHTML = `<span class="avatar">${esc(iniciales(yo.nombre))}</span><span class="un">${esc(yo.nombre)}</span>${ICON.chev}`;
   $("#userbtn").setAttribute("aria-expanded", String(!!ui.menu)); $("#userbtn").setAttribute("aria-label", `${yo.nombre}, ${rolNombre(yo.rol)}: abrir menú`);
   $("#umenu").hidden = !ui.menu; $("#umenu").innerHTML = ui.menu ? vistaMenu() : "";
+  if (ui.menu) ajustarMenu();
   const titles = { llamadas: "Registro de llamadas", reuniones: "Reuniones", disponibilidad: "Disponibilidad del equipo", calendario: "Calendario", panel: "Panel", bodas: "Bodas", estadisticas: "Estadísticas", ajustes: "Ajustes", avisos: "Avisos", equipo: "Equipo y permisos", accesos: "Historial de accesos", datos: "Base de datos" };
   const b = bodaActual();
   $("#title").textContent = ui.ruta === "boda" ? (b ? nombres(b) : "Boda") : titles[ui.ruta];
