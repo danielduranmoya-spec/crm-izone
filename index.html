@@ -369,14 +369,42 @@ body.locked .app,body.locked .mob{display:none}
 .userbtn{gap:8px;padding:4px 12px 4px 4px;height:40px}
 .userbtn .un{max-width:150px;overflow:hidden;text-overflow:ellipsis}
 .avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none;letter-spacing:.02em}
-.umenu{position:absolute;right:10px;top:calc(100% + 8px);width:min(290px,calc(100vw - 32px));padding:10px;border-radius:20px;background:var(--glass-strong);display:flex;flex-direction:column;gap:2px;z-index:30;max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.umenu > *{flex-shrink:0}
-.umenu a,.umenu button{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:12px;border:0;background:transparent;color:var(--ink);text-decoration:none;font:inherit;font-weight:500;cursor:pointer}
-.umenu a:hover,.umenu button:hover{background:var(--accent-soft)}
-.umenu .danger{color:var(--bad)}
-.um-head{display:flex;gap:10px;align-items:center;padding:6px 6px 10px}
+.umenu{position:fixed;z-index:70;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border-radius:22px;background:var(--glass-strong);display:flex;flex-direction:column;overflow:hidden}
+.um-scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 10px 10px;display:flex;flex-direction:column;gap:2px;min-height:0;flex:1}
+.um-grip{display:none}
+.um-grupo{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 12px 4px}
+.um-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.umenu a,.umenu button.um-item{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;text-align:left;padding:8px 12px;border-radius:12px;border:0;background:transparent;color:var(--ink);text-decoration:none;font:inherit;font-weight:500;cursor:pointer}
+.umenu a svg,.umenu button.um-item svg{width:19px;height:19px;flex:none;color:var(--ink-2)}
+.umenu a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.umenu a[aria-current="page"] svg{color:var(--accent)}
+.umenu a:hover,.umenu button.um-item:hover,.umenu a:focus-visible,.umenu button.um-item:focus-visible{background:var(--accent-soft);outline:none}
+.umenu .um-item.danger,.umenu .um-item.danger svg{color:var(--bad)}
+.um-head{display:flex;gap:10px;align-items:center;padding:14px 14px 8px;flex:none}
+.um-head>div{min-width:0;flex:1}
 .um-head .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .um-head .s{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.um-close{display:none}
+.um-foot{flex:none;border-top:1px solid var(--line);padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:2px}
+.umenu-scrim{position:fixed;inset:0;z-index:69;background:transparent}
+@media (min-width:861px) and (min-height:700px){.umenu{width:min(420px,calc(100vw - 24px))}.um-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px),(max-height:480px){
+  .umenu{left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;width:auto;max-height:min(88dvh,calc(100dvh - 24px - env(safe-area-inset-top,0px)));border-radius:26px;animation:um-sube .22s cubic-bezier(.2,.8,.2,1)}
+  .umenu-scrim{background:rgba(20,5,15,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .um-grip{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0;flex:none}
+  .um-close{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:0;background:var(--field);color:var(--ink);cursor:pointer;flex:none}
+  .um-close svg{width:18px;height:18px}
+  .um-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .umenu a,.umenu button.um-item{min-height:46px}
+}
+@media (max-width:360px){.um-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-height:560px){.umenu{overflow-y:auto;overscroll-behavior:contain}.um-scroll{flex:none;overflow:visible}.um-head{padding:10px 14px 4px}.um-grip{display:none!important}}
+@media (prefers-reduced-motion:reduce){.umenu{animation:none!important}}
+@keyframes um-sube{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+fieldset.ro{border:0;margin:0;padding:0;min-width:0;display:contents}
+fieldset.ro:disabled input,fieldset.ro:disabled select,fieldset.ro:disabled textarea{opacity:.72;cursor:not-allowed}
+fieldset.ro:disabled .btn{display:none}
+.ro-nota{font-size:13.5px;margin:0 6px}
 .um-sep{height:1px;background:var(--line);margin:4px 6px}
 table.perm th:not(:first-child),table.perm td:not(:first-child){text-align:center}
 table.perm th{white-space:normal;min-width:84px;vertical-align:bottom}
@@ -428,12 +456,13 @@ table.dbt pre{margin:0;max-height:360px;overflow:auto;font-size:12.5px;line-heig
       <button class="btn btn-primary addtop" id="addtop" data-act="nueva" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Añadir boda</button>
       <button class="btn userbtn" type="button" data-act="menu" id="userbtn" aria-haspopup="true" aria-expanded="false"></button>
       <button class="btn iconbtn salirtop" type="button" data-act="salir" id="salirtop" aria-label="Cerrar sesión" title="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg></button>
-      <div class="umenu glass" id="umenu" hidden></div>
     </header>
     <div id="view" class="stack" style="gap:18px"></div>
   </main>
 </div>
 <nav class="mob glass" id="mobnav"></nav>
+<div class="umenu-scrim" id="umscrim" hidden></div>
+<div class="umenu glass" id="umenu" role="dialog" aria-modal="false" aria-label="Menú de usuario" hidden></div>
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 <input type="file" id="importfile" accept="application/json,.json" hidden>
@@ -534,7 +563,11 @@ Horas extra previstas: {{horas_extra}}.
 
 Y en prueba de conformidad, ambas partes firman este contrato por duplicado.`;
 
+/* Catálogo de extras: sigla del formulario PDF, nombre, precio, unidades en el almacén y packs que lo incluyen. Se edita en Ajustes. */
+const EXTRAS_DEF = [["CC", "Ceremonia civil"], ["CK", "Cóctel"], ["CO", "Comida"], ["CE", "Cena"], ["HBL", "Horas de barra libre"], ["PH", "Fotomatón"], ["BOLA", "Bola de espejos"], ["TV+G", "Televisión + GoPro"], ["PROY", "Proyector"], ["MHV", "Máquinas de humo vertical"], ["LBV", "Luces de barra vertical"], ["ILP", "Iluminación perimetral"]].map(([c, d]) => ({ c, d, precio: 0, stock: "", packs: [] }));
+const MOMENTOS = ["CC", "CK", "CO", "CE", "HBL"]; /* marcan partes del día; el resto es material que se lleva */
 const AJUSTES_DEF = {
+  extrasCat: EXTRAS_DEF,
   empresa: { nombre: "IZONE EVENTS", cif: "", direccion: "", localidad: "", telefono: "", email: "", web: "" },
   packs: [
     { id: "basico", nombre: "Pack Básico", precio: 1200, incluye: "DJ para cóctel y fiesta (5 horas)\nEquipo de sonido profesional\nIluminación ambiental básica" },
@@ -593,6 +626,8 @@ function calc(b) {
   const auxExtra = Math.max(0, b.auxiliares.length - num(A.auxIncluidos)), djExtra = Math.max(0, b.djs.length - num(A.djsIncluidos));
   if (auxExtra) out.push({ auto: "auxextra", concepto: `Auxiliar adicional (incluidos ${num(A.auxIncluidos)})`, cantidad: auxExtra, precio: pv(pr.auxextra, A.precios.auxiliarExtra), def: A.precios.auxiliarExtra });
   if (djExtra) out.push({ auto: "djextra", concepto: `DJ adicional (incluido${num(A.djsIncluidos) === 1 ? "" : "s"} ${num(A.djsIncluidos)})`, cantidad: djExtra, precio: pv(pr.djextra, A.precios.djExtra), def: A.precios.djExtra });
+  /* Extras marcados en la ficha que el pack no incluye */
+  for (const e of extrasMarcados(b)) if (!e.packs.includes(b.packId) && !(MOMENTOS.includes(e.c) && !e.precio && pr["ex_" + e.c] == null)) out.push({ auto: "ex_" + e.c, concepto: `${e.d} (${e.c})`, cantidad: 1, precio: pv(pr["ex_" + e.c], e.precio), def: e.precio, extra: e.c });
   const subtotal = out.reduce((s, l) => s + l.cantidad * l.precio, 0) + P.lineas.reduce((s, l) => s + num(l.cantidad) * num(l.precio), 0);
   const base = Math.max(0, subtotal - num(P.descuento));
   const iva = base * num(P.iva) / 100, total = base + iva;
@@ -622,6 +657,7 @@ function avisos() {
       if (d >= 0 && d <= 14 && c.pendiente > 0.5 && puede("economico")) out.push({ b, k: "pago", sev: "warn", fecha: b.fecha, d, t: `Quedan ${eur(c.pendiente)} por cobrar` });
     }
     if (b.fecha && dias(b.fecha) >= 0) for (const c of conflictosBoda(b)) out.push({ b, k: "equipo", sev: "bad", fecha: b.fecha, d: dias(b.fecha), t: `${c.nombre}: ${c.e.tipo === "ausente" ? textoEstado(c.e).toLowerCase() : "tiene otra boda ese día (" + c.e.bodas.map(nombreCorto).join(", ") + ")"}` });
+    if (b.fecha && dias(b.fecha) >= 0) for (const m of faltaMaterial(b)) out.push({ b, k: "material", sev: "bad", fecha: b.fecha, d: dias(b.fecha), t: `${m.e.d}: ${m.n} bodas ese día y solo hay ${m.e.stock} (${m.otras.map(nombreCorto).join(", ")})` });
     const inc = b.incidencias.filter(i => i.estado !== "Resuelta").length;
     if (inc) out.push({ b, k: "inc", sev: "bad", fecha: b.fecha, d: 999, t: `${inc} ${inc === 1 ? "incidencia abierta" : "incidencias abiertas"}` });
   }
@@ -629,6 +665,12 @@ function avisos() {
   return out.sort((x, y) => (ord[x.sev] - ord[y.sev]) || (x.d - y.d));
 }
 
+/* Material: si el mismo día hay más bodas con un extra que unidades en el almacén */
+function faltaMaterial(b) {
+  if (!b.fecha || !activa(b)) return [];
+  const mismas = lista().filter(x => x.id !== b.id && x.fecha === b.fecha && activa(x));
+  return extrasMaterial(b).filter(e => e.stock != null).map(e => { const otras = mismas.filter(x => x.ficha && x.ficha.extras && x.ficha.extras[e.c]); return { e, otras, n: otras.length + 1 }; }).filter(m => m.n > m.e.stock);
+}
 /* ============ almacenamiento ============ */
 const LS_KEY = "izone-crm-v1";
 const store = { llamadas: {}, mode: "cargando", db: null, main: {}, eco: {}, canal: null, bodas: {}, dirty: new Set(), timers: {}, ver: {}, chains: {}, error: "", downloads: null };
@@ -646,14 +688,57 @@ function escribir(path, getData, v) {
   delete store.timers[path];
   const data = clone(getData());
   store.chains[path] = (store.chains[path] || Promise.resolve()).then(async () => {
-    const t = new Date().toISOString();
-    if (path === "ajustes/general") { const { error } = await sb.from("ajustes").upsert({ id: "general", data, actualizado: t }); if (error) throw error; return; }
+    if (path === "ajustes/general") {
+      const r = await guardarFila("ajustes", "general", data);
+      if (r.mezclado && store.ver[path] === v) { A = merge(clone(AJUSTES_DEF), r.data); render(); toast("Otra persona cambió los ajustes a la vez: se han juntado los cambios"); }
+      return;
+    }
     const id = path.slice(6), { main, eco } = separar(data);
-    const r1 = await sb.from("bodas").upsert({ id, data: main, actualizado: t }); if (r1.error) throw r1.error;
-    store.main[id] = main;
-    if (puede("economico")) { const r2 = await sb.from("bodas_economico").upsert({ boda_id: id, data: eco, actualizado: t }); if (r2.error) throw r2.error; store.eco[id] = eco; }
+    const r1 = await guardarFila("bodas", id, main); store.main[id] = r1.data;
+    let mezcla = r1.mezclado;
+    if (puede("economico")) { const r2 = await guardarFila("bodas_economico", id, eco); store.eco[id] = r2.data; mezcla = mezcla || r2.mezclado; }
+    if (mezcla && store.ver[path] === v && !store.timers[path]) { store.bodas[id] = componer(id); render(); toast("Otra persona cambió esta boda a la vez: se han juntado los cambios"); }
   }).then(() => { if (store.ver[path] === v && !store.timers[path]) store.dirty.delete(path); })
     .catch(e => toast("No se pudo guardar: " + errTxt(e)));
+}
+/* --- Guardado sin pisar a otros: cada fila recuerda la versión del servidor (columna «actualizado»).
+   Si al guardar otra persona la ha cambiado, se juntan los cambios de los dos campo a campo. --- */
+store.base = {};
+const claveBase = (tabla, id) => tabla + ":" + id;
+function anotarBase(tabla, id, row) { if (row && row.actualizado) store.base[claveBase(tabla, id)] = { data: row.data, ts: row.actualizado }; }
+const estable = x => x === undefined ? "u" : JSON.stringify(x, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, kk) => (o[kk] = v[kk], o), {}) : v);
+const igualJ = (a, b) => estable(a) === estable(b);
+const esObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+const conId = a => Array.isArray(a) && a.every(x => esObj(x) && x.id != null) && new Set(a.map(x => x.id)).size === a.length;
+function merge3(b, l, r) {
+  if (igualJ(l, b)) return r === undefined ? undefined : clone(r);
+  if (igualJ(r, b) || igualJ(l, r)) return l === undefined ? undefined : clone(l);
+  if (esObj(b) && esObj(l) && esObj(r)) { const out = {}; for (const k of new Set([...Object.keys(b), ...Object.keys(l), ...Object.keys(r)])) { const v = merge3(b[k], l[k], r[k]); if (v !== undefined) out[k] = v; } return out; }
+  if (conId(b) && conId(l) && conId(r)) {
+    const mb = new Map(b.map(x => [x.id, x])), ml = new Map(l.map(x => [x.id, x])), mr = new Map(r.map(x => [x.id, x])), out = [];
+    for (const x of [...l, ...r.filter(x => !ml.has(x.id))]) { if (out.some(o => o.id === x.id)) continue; const v = merge3(mb.get(x.id), ml.get(x.id), mr.get(x.id)); if (v !== undefined) out.push(v); }
+    return out;
+  }
+  return l === undefined ? undefined : clone(l); /* los dos cambiaron lo mismo: gana quien guarda ahora */
+}
+async function guardarFila(tabla, id, data) {
+  const pk = tabla === "bodas_economico" ? "boda_id" : "id", key = claveBase(tabla, id);
+  let mezclado = false;
+  for (let intento = 0; intento < 4; intento++) {
+    const base = store.base[key], t = new Date().toISOString();
+    if (!base) {
+      const { data: r, error } = await sb.from(tabla).upsert({ [pk]: id, data, actualizado: t }).select("data,actualizado");
+      if (error) throw error; const row = (r && r[0]) || { data, actualizado: t }; anotarBase(tabla, id, row); return { data: row.data, mezclado };
+    }
+    const { data: r, error } = await sb.from(tabla).update({ data, actualizado: t }).eq(pk, id).eq("actualizado", base.ts).select("data,actualizado");
+    if (error) throw error;
+    if (r && r.length) { anotarBase(tabla, id, r[0]); return { data: r[0].data, mezclado }; }
+    const { data: rem, error: e2 } = await sb.from(tabla).select("data,actualizado").eq(pk, id).maybeSingle();
+    if (e2) throw e2;
+    if (!rem) { if (tabla === "bodas") throw new Error("esta boda la ha borrado otra persona (está en la papelera)"); delete store.base[key]; continue; }
+    data = merge3(base.data, data, rem.data); anotarBase(tabla, id, rem); mezclado = true;
+  }
+  throw new Error("otra persona está cambiando lo mismo ahora mismo. Vuelve a intentarlo");
 }
 function separar(b) { const c = clone(b); const eco = { presupuesto: c.presupuesto, contrato: c.contrato }; delete c.presupuesto; delete c.contrato; return { main: c, eco }; }
 function componer(id) {
@@ -668,8 +753,9 @@ function guardarAjustes() { programar("ajustes/general", () => A); }
 async function borrarBoda(id) {
   const path = "bodas/" + id; clearTimeout(store.timers[path]); delete store.timers[path]; store.dirty.delete(path);
   delete store.bodas[id]; delete store.main[id]; delete store.eco[id];
-  const { error } = await sb.from("bodas").delete().eq("id", id);
-  if (error) toast("No se pudo borrar: " + errTxt(error));
+  const { error } = await sb.rpc("borrar_boda", { boda: id });
+  if (error) { toast("No se pudo borrar: " + errTxt(error)); return; }
+  if (papelera.abierta) cargarPapelera();
 }
 
 async function iniciar() {
@@ -681,13 +767,14 @@ async function iniciar() {
 async function cargarDatos() {
   store.cargado = false;
   const [b, e, a] = await Promise.all([
-    sb.from("bodas").select("id,data"),
-    puede("economico") ? sb.from("bodas_economico").select("boda_id,data") : Promise.resolve({ data: [] }),
-    sb.from("ajustes").select("data").eq("id", "general").maybeSingle()]);
+    sb.from("bodas").select("id,data,actualizado"),
+    puede("economico") ? sb.from("bodas_economico").select("boda_id,data,actualizado") : Promise.resolve({ data: [] }),
+    sb.from("ajustes").select("data,actualizado").eq("id", "general").maybeSingle()]);
   if (b.error) throw b.error;
-  store.main = {}; store.eco = {};
-  for (const r of b.data) store.main[r.id] = r.data;
-  for (const r of (e.data || [])) store.eco[r.boda_id] = r.data;
+  store.main = {}; store.eco = {}; store.base = {};
+  for (const r of b.data) { store.main[r.id] = r.data; anotarBase("bodas", r.id, r); }
+  for (const r of (e.data || [])) { store.eco[r.boda_id] = r.data; anotarBase("bodas_economico", r.boda_id, r); }
+  if (a.data) anotarBase("ajustes", "general", a.data);
   A = a.data && a.data.data ? merge(clone(AJUSTES_DEF), a.data.data) : clone(AJUSTES_DEF);
   store.bodas = {}; for (const id in store.main) store.bodas[id] = componer(id);
   await cargarLlamadas();
@@ -701,7 +788,7 @@ function escucharCambios() {
   store.canal = sb.channel("crm-izone")
     .on("postgres_changes", { event: "*", schema: "public", table: "bodas" }, p => cambio("main", p))
     .on("postgres_changes", { event: "*", schema: "public", table: "bodas_economico" }, p => cambio("eco", p))
-    .on("postgres_changes", { event: "*", schema: "public", table: "ajustes" }, p => { if (!store.dirty.has("ajustes/general") && p.new && p.new.data) { A = merge(clone(AJUSTES_DEF), p.new.data); render(); } })
+    .on("postgres_changes", { event: "*", schema: "public", table: "ajustes" }, p => { if (!store.dirty.has("ajustes/general") && p.new && p.new.data) { anotarBase("ajustes", "general", p.new); A = merge(clone(AJUSTES_DEF), p.new.data); render(); } })
     .on("postgres_changes", { event: "*", schema: "public", table: "perfiles" }, seg)
     .on("postgres_changes", { event: "*", schema: "public", table: "roles" }, seg)
     .on("postgres_changes", { event: "*", schema: "public", table: "llamadas" }, p => { const id = (p.new && p.new.id) || (p.old && p.old.id); if (!id || llTimers[id]) return; if (p.eventType === "DELETE") delete store.llamadas[id]; else store.llamadas[id] = merge(llamadaVacia(), p.new.data); render(); })
@@ -714,6 +801,7 @@ function cambio(tipo, p) {
   if (p.eventType === "DELETE") { if (tipo === "main") { delete store.main[id]; delete store.eco[id]; delete store.bodas[id]; } else delete store.eco[id]; }
   else (tipo === "main" ? store.main : store.eco)[id] = p.new.data;
   if (store.dirty.has("bodas/" + id)) return;
+  if (p.eventType === "DELETE") delete store.base[claveBase(tipo === "main" ? "bodas" : "bodas_economico", id)]; else anotarBase(tipo === "main" ? "bodas" : "bodas_economico", id, p.new);
   if (store.main[id]) store.bodas[id] = componer(id);
   render();
 }
@@ -722,7 +810,7 @@ function cambio(tipo, p) {
 /* Las contraseñas, el horario de las contraseñas temporales y los permisos los comprueba el servidor de Supabase
    (Auth + seguridad por filas). El navegador solo decide qué pantallas enseñar. */
 const MAX_ADMINS = 3;
-const SECCIONES = [["panel", "Panel y avisos"], ["bodas", "Bodas"], ["llamadas", "Registro de llamadas"], ["calendario", "Calendario"], ["estadisticas", "Estadísticas"], ["economico", "Presupuestos, pagos y contratos"], ["ajustes", "Ajustes"]];
+const SECCIONES = [["panel", "Panel y avisos"], ["bodas", "Bodas"], ["oficina", "Datos de oficina y borrar bodas"], ["llamadas", "Registro de llamadas"], ["calendario", "Calendario"], ["estadisticas", "Estadísticas"], ["economico", "Presupuestos, pagos y contratos"], ["ajustes", "Ajustes"]];
 const SES_KEY = "izone-acceso";
 const INACTIVIDAD_MIN = 30;
 const sec = { listo: false, hayUsuarios: true, yo: null, perfiles: {}, roles: {}, accesos: {}, usuarios: {}, temporales: {}, accesoId: null, offset: 0, fallos: 0, bloqueo: 0, error: "", aviso: "", actividad: Date.now(), latido: 0, comprobando: false };
@@ -915,27 +1003,35 @@ function vistaGate() {
 }
 
 /* --- menú del usuario --- */
-/* El menú nunca se sale de la pantalla: su altura llega como mucho hasta la barra inferior del móvil (o el borde) y el resto se desplaza */
-function ajustarMenu() {
-  const um = $("#umenu"); if (!um || um.hidden) return;
-  um.style.maxHeight = "";
-  const top = um.getBoundingClientRect().top, mob = $("#mobnav"), vh = (window.visualViewport ? visualViewport.height : innerHeight);
-  const limite = mob && getComputedStyle(mob).display !== "none" ? mob.getBoundingClientRect().top : vh;
-  um.style.maxHeight = Math.max(160, Math.floor(limite - top - 10)) + "px";
-}
-addEventListener("resize", () => { if (ui.menu) ajustarMenu(); });
-if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (ui.menu) ajustarMenu(); });
 function vistaMenu() {
   const p = perfil(); if (!p) return "";
   const nombresRuta = { panel: "Panel", bodas: "Bodas", llamadas: "Registro de llamadas", reuniones: "Reuniones", calendario: "Calendario", disponibilidad: "Disponibilidad del equipo", estadisticas: "Estadísticas", ajustes: "Ajustes", equipo: "Equipo y permisos", accesos: "Historial de accesos", datos: "Base de datos" };
+  const iconos = { panel: ICON.panel, bodas: ICON.bodas, llamadas: ICON.tel, reuniones: ICON.reu, calendario: ICON.cal, disponibilidad: ICON.disp, estadisticas: ICON.stats, ajustes: ICON.ajustes, equipo: ICON.equipo, accesos: ICON.accesos, datos: ICON.db };
+  const grupos = [["Trabajo", ["panel", "bodas", "llamadas", "calendario", "disponibilidad", "estadisticas"]], ["Administración", ["reuniones", "ajustes", "equipo", "accesos", "datos"]]];
+  const actual = permisoDeRuta(ui.ruta) === "bodas" ? "bodas" : ui.ruta;
+  const enlace = r => `<a href="#${r}" ${actual === r ? 'aria-current="page"' : ""}>${iconos[r] || ""}<span>${esc(nombresRuta[r])}</span></a>`;
   const t = p.tipo === "temporal" ? `<span class="chip warn">Temporal hasta ${esc(new Date(p.hasta).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</span>` : "";
-  return `<div class="um-head"><span class="avatar">${esc(iniciales(p.nombre))}</span><div style="min-width:0"><div class="t">${esc(p.nombre)}</div><div class="s">${esc(p.email)}</div></div></div>
-    <div class="row" style="gap:6px;padding:0 6px 8px"><span class="chip ${p.rol === "admin" ? "acc" : ""}">${esc(rolNombre(p.rol))}</span>${t}</div>
-    <div class="um-sep"></div>${RUTAS.filter(r => puede(permisoDeRuta(r))).map(r => `<a href="#${r}">${esc(nombresRuta[r])}</a>`).join("")}
-    ${puede("bodas") ? `<button type="button" data-act="nueva">Añadir boda</button>` : ""}
-    <div class="um-sep"></div>${p.tipo === "usuario" ? `<button type="button" data-act="mi-clave">Cambiar mi contraseña</button>` : ""}
-    <button type="button" data-act="salir" class="danger">Cerrar sesión</button>`;
+  const llave = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>';
+  const salir = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>';
+  return `<span class="um-grip" aria-hidden="true"></span>
+    <div class="um-head"><span class="avatar">${esc(iniciales(p.nombre))}</span><div><div class="t">${esc(p.nombre)}</div><div class="s">${esc(p.email)}</div>
+      <div class="row" style="gap:6px;margin-top:6px"><span class="chip ${p.rol === "admin" ? "acc" : ""}">${esc(rolNombre(p.rol))}</span>${t}</div></div>
+      <button type="button" class="um-close" data-act="menu-cerrar" aria-label="Cerrar menú">${ICON.x}</button></div>
+    <div class="um-scroll">
+      ${puede("bodas") ? `<button type="button" class="um-item" data-act="nueva">${ICON.plus}<span>Añadir boda</span></button>` : ""}
+      ${grupos.map(([g, rs]) => { const v = rs.filter(r => puede(permisoDeRuta(r))); return v.length ? `<div class="um-grupo">${g}</div><div class="um-grid">${v.map(enlace).join("")}</div>` : ""; }).join("")}
+    </div>
+    <div class="um-foot">${p.tipo === "usuario" ? `<button type="button" class="um-item" data-act="mi-clave">${llave}<span>Cambiar mi contraseña</span></button>` : ""}
+      <button type="button" class="um-item danger" data-act="salir">${salir}<span>Cerrar sesión</span></button></div>`;
 }
+/* Coloca el menú de usuario bajo su botón (en pantallas pequeñas el CSS lo convierte en panel inferior) */
+function colocarMenu() {
+  const m = $("#umenu"), b = $("#userbtn"); if (!m || m.hidden || !b) return;
+  const r = b.getBoundingClientRect(), top = Math.max(8, r.bottom + 8);
+  m.style.top = top + "px"; m.style.right = Math.max(8, innerWidth - r.right) + "px"; m.style.left = "auto"; m.style.bottom = "auto";
+  m.style.maxHeight = `calc(100dvh - ${top + 12}px)`;
+}
+addEventListener("resize", () => { if (ui.menu) colocarMenu(); });
 /* --- Equipo y permisos (solo administradores) --- */
 function estadoTempChip(t) { const e = estadoTemporal(t); return `<span class="chip ${{ Activa: "ok", Programada: "warn", Caducada: "line", Revocada: "bad" }[e]}">${e}</span>`; }
 function vistaEquipo() {
@@ -1474,6 +1570,7 @@ async function crearReunion(f) {
   if (!titulo) return fail("Ponle un título.");
   if (isNaN(desde) || isNaN(hasta)) return fail("Pon la hora de inicio y de fin.");
   if (hasta <= desde) return fail("La hora de fin tiene que ser posterior a la de inicio.");
+  if (hasta - desde > 4 * 3600e3) return fail("Una reunión puede durar 4 horas como máximo: mientras dura, el resto del equipo no puede entrar al CRM.");
   if (hasta <= ahora()) return fail("La hora de fin ya ha pasado.");
   if (clave.length < 6) return fail("La contraseña de la reunión debe tener al menos 6 caracteres.");
   if (part.length < 2) return fail("Elige al menos un participante además de ti.");
@@ -1529,12 +1626,16 @@ function accionReuniones(act, el) {
 /* Pantalla para la contraseña de la reunión (participantes) */
 function vistaGateReunion() {
   const r = sec.reunion, hasta = new Date(r.hasta).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  const terminar = r.admin ? `<button class="btn btn-danger" type="button" data-act="reu-terminar-gate" ${ui.gateBusy ? "disabled" : ""}>Terminar la reunión ahora</button>` : "";
+  if (r.soloTerminar) return `<div class="gate"><div class="gate-box glass"><div class="gate-logo"><span class="mark"><b>I</b>-ZONE</span><span class="sub">events</span></div>
+    <div class="stack"><div><h2>Reunión en curso</h2><p class="muted" style="margin:6px 0 0;font-size:14px">«${esc(r.titulo)}» hasta las ${hasta}. No participas en ella, así que el CRM está cerrado para ti hasta entonces. Como administrador puedes terminarla ahora: el acceso vuelve a ser normal para todo el equipo.</p></div>
+    ${ui.gateErr ? `<p class="err" role="alert">${esc(ui.gateErr)}</p>` : ""}${terminar}<button class="btn btn-ghost" type="button" data-act="salir">Salir</button></div></div><p class="gate-note">Queda registrado.</p></div>`;
   return `<div class="gate"><div class="gate-box glass"><div class="gate-logo"><span class="mark"><b>I</b>-ZONE</span><span class="sub">events</span></div>
     <form id="form-reunion" class="stack" novalidate><div><h2>Reunión en curso</h2><p class="muted" style="margin:6px 0 0;font-size:14px">«${esc(r.titulo)}» hasta las ${hasta}. Hola, ${esc(sec.yo.nombre)}: escribe la contraseña de la reunión para entrar con tu rol de siempre.</p></div>
     <label class="f"><span>Contraseña de la reunión</span><input type="text" name="clave" id="g-reunion" data-keep="1" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
     ${ui.gateErr ? `<p class="err" role="alert">${esc(ui.gateErr)}</p>` : ""}
     <button class="btn btn-primary" type="submit" ${ui.gateBusy ? "disabled" : ""}>${ui.gateBusy ? "Comprobando…" : "Entrar a la reunión"}</button>
-    <button class="btn btn-ghost" type="button" data-act="salir">Salir</button></form></div><p class="gate-note">Mientras dure la reunión solo entran sus participantes. Queda registrado.</p></div>`;
+    ${terminar}<button class="btn btn-ghost" type="button" data-act="salir">Salir</button></form></div><p class="gate-note">Mientras dure la reunión solo entran sus participantes. Queda registrado.</p></div>`;
 }
 document.addEventListener("submit", async e => {
   if (e.target.id === "form-reunion-nueva") { e.preventDefault(); if (!ui.formBusy) crearReunion(new FormData(e.target)); return; }
@@ -1618,14 +1719,38 @@ function fichaDef() {
   };
 }
 /* Columnas del formulario (las mismas siglas que el PDF). Las descripciones se pueden cambiar en Ajustes. */
-const FICHA_EXTRAS_DEF = "CC = Ceremonia\nCK = Cóctel\nCO = Comida\nCE = Cena\nHBL = Horas de barra libre\nPH = Photomatón\nBOLA = Bola\nTV+G = TV + G\nPROY = Proyector\nMHV = MHV\nLBV = LBV\nILP = Iluminación perimetral";
 const MODELOS_PH = ["Rojo", "Negro", "Vintage", "Vintage 2"];
 const TIPOS_HAPPY = ["", "Mini happy moment", "Happy moment"];
 function fichaExtras() {
-  return String(A.fichaExtras || FICHA_EXTRAS_DEF).split("\n").map(l => { const m = /^\s*([^=]+?)\s*=\s*(.*)$/.exec(l); return m ? { c: m[1].trim().toUpperCase(), d: m[2].trim() || m[1].trim() } : null; }).filter(Boolean);
+  const L = Array.isArray(A.extrasCat) && A.extrasCat.length ? A.extrasCat : EXTRAS_DEF;
+  return L.filter(e => e && String(e.c || "").trim()).map(e => ({ c: String(e.c).trim().toUpperCase(), d: String(e.d || "").trim() || String(e.c).trim(), precio: num(e.precio), stock: e.stock === "" || e.stock == null ? null : num(e.stock), packs: Array.isArray(e.packs) ? e.packs : [] }));
+}
+const extraDe = c => fichaExtras().find(e => e.c === c);
+const nombreExtra = c => (extraDe(c) || { d: c }).d;
+/* Extras marcados en la ficha de una boda (sin HBL, que son horas) */
+const extrasMarcados = b => { const F = (b && b.ficha && b.ficha.extras) || {}; return fichaExtras().filter(e => e.c !== "HBL" && F[e.c]); };
+const extrasMaterial = b => extrasMarcados(b).filter(e => !MOMENTOS.includes(e.c));
+/* ¿Qué partes del día hay? Si no se marcó ninguna, se enseñan cóctel y comida/cena como siempre */
+function momentosDe(F) {
+  const x = F.extras || {}, alguno = ["CK", "CO", "CE"].some(k => x[k]);
+  return { coctel: !alguno || !!x.CK, comida: !alguno || !!x.CO || !!x.CE, ceremonia: !!x.CC,
+    titulo: x.CO && x.CE ? "Comida y cena" : x.CO ? "Comida" : x.CE ? "Cena" : "Comida / cena" };
+}
+/* Avisos de coherencia de la ficha: fotomatón, barra libre y horario */
+function avisosFicha(b) {
+  const F = fichaDe(b), out = [];
+  if (F.extras.PH && !F.photomaton.modelo) out.push("Fotomatón (PH) contratado, pero falta elegir el modelo.");
+  if (!F.extras.PH && F.photomaton.modelo) out.push(`Hay modelo de fotomatón (${F.photomaton.modelo}) pero la casilla PH no está marcada.`);
+  const hb = numHoras(F.horasBarra), ini = horaN(F.barra.hora), fin = F.barra.fin || (ini && hb ? sumaHoras(ini, hb) : "");
+  if (hb && ini && F.barra.fin) { const calc = sumaHoras(ini, hb); if (calc && calc !== horaN(F.barra.fin)) out.push(`HBL dice ${hb} h de barra libre: de ${ini} acabaría a las ${calc}, pero la hora de fin escrita es ${horaN(F.barra.fin)}.`); }
+  if (fin && b.horaFin) { const m = t => { const [h, mm] = t.split(":").map(Number); return ((h < 12 ? h + 24 : h) * 60) + mm; }; const dif = m(horaN(fin)) - m(horaN(b.horaFin)); if (dif > 15) out.push(`La barra libre acaba a las ${horaN(fin)}, después de la hora de fin de la boda (${horaN(b.horaFin)}). Revisa el horario o las horas extra.`); }
+  for (const m of faltaMaterial(b)) out.push(`${m.e.d}: ese día hay ${m.n} bodas con este extra y solo ${m.e.stock} en el almacén (${m.otras.map(nombreCorto).join(", ")}).`);
+  return out;
 }
 const fichaDe = b => { if (!b.ficha || typeof b.ficha !== "object") b.ficha = fichaDef(); else b.ficha = merge(fichaDef(), b.ficha); if (!b.ficha.extras || typeof b.ficha.extras !== "object") b.ficha.extras = {}; return b.ficha; };
-const editaOficina = () => { const p = perfil(); return esAdmin() || (!!p && p.rol === "coordinacion"); };
+const editaOficina = () => puede("oficina");
+/* Lo que puede cambiar quien no es de oficina (DJ, auxiliar): lo mismo que deja el servidor (supabase/migracion_4_mejoras.sql) */
+const campoLibre = p => /^(playlist|peticiones|incidencias)(\.|$)/.test(p) || /^ficha\.(coctel|cena|barra|fuegoFrio|happy|otros|importado)(\.|$)/.test(p) || /^ficha\.photomaton\.(video|album|diseno|sello|horas)$/.test(p);
 const lineasDe = t => String(t || "").split(/\r?\n/).map(s => s.replace(/^\s*(\d+[.)-]|[-•·*])\s*/, "").trim()).filter(Boolean);
 const horaN = h => { const m = /(\d{1,2})[:.h](\d{2})/i.exec(h || "") || /^\s*(\d{1,2})\s*h?\s*$/i.exec(h || ""); return m ? String(Math.min(23, +m[1])).padStart(2, "0") + ":" + (m[2] || "00") : ""; };
 const sumaHoras = (h, n) => { if (!h || !n) return ""; const [a, b] = h.split(":").map(Number); const t = (a * 60 + b + Math.round(n * 60)) % 1440; return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
@@ -1637,7 +1762,8 @@ const fTa = (path, label, rows = 3, ph = "", ro = false) => `<label class="f wid
 const fSel = (path, label, opts, ro = false) => { const v = getPath(bodaActual(), path) ?? ""; return `<label class="f"><span>${label}</span><select id="${fid("b", path)}" data-b="${path}" ${ro ? "disabled" : ""}>${opts.map(o => { const [val, l] = Array.isArray(o) ? o : [o, o || "—"]; return `<option value="${esc(val)}" ${String(v) === String(val) ? "selected" : ""}>${esc(l)}</option>`; }).join("")}</select></label>`; };
 
 function tabFicha(b) {
-  const F = fichaDe(b), ro = !editaOficina(), ex = fichaExtras();
+  const F = fichaDe(b), ro = !editaOficina(), ex = fichaExtras(), M = momentosDe(F);
+  let k = 0; const n = on => on ? `${++k}.º ` : "";
   const equipo = [...b.djs, ...b.auxiliares].map(x => (x.nombre || "").trim()).filter(Boolean);
   const progreso = (() => { const campos = [F.coctel.hora, F.coctel.zona, F.cena.hora, F.cena.zona, F.cena.entrada, F.barra.hora, F.barra.zona, F.barra.inicioBaile, F.barra.imprescindibles, F.photomaton.modelo]; return Math.round(100 * campos.filter(x => String(x || "").trim()).length / campos.length); })();
   return `<section class="panel glass row" style="justify-content:space-between;gap:12px">
@@ -1661,20 +1787,21 @@ function tabFicha(b) {
       <div class="ficha-extras" role="group" aria-label="Extras del pack">${ex.map(e => e.c === "HBL"
         ? `<label class="fx"><span><b>${esc(e.c)}</b><small>${esc(e.d)}</small></span><input type="text" id="b-ficha-horasBarra" data-b="ficha.horasBarra" value="${esc(F.horasBarra)}" placeholder="5H" aria-label="${esc(e.d)}" ${ro ? "disabled" : ""}></label>`
         : `<label class="fx"><span><b>${esc(e.c)}</b><small>${esc(e.d)}</small></span><input type="checkbox" class="switch" id="${fid("b", "ficha.extras." + e.c)}" data-b="ficha.extras.${esc(e.c)}" ${F.extras[e.c] ? "checked" : ""} ${ro ? "disabled" : ""}></label>`).join("")}</div>
-      <div class="fields" style="margin-top:12px">${fSel("ficha.photomaton.modelo", "Photomatón: modelo", ["", ...MODELOS_PH], ro)}${fIn("ficha.tiradasFF", "Tiradas de fuego frío", "number", 'min="0"', ro)}${fIn("ficha.grupo", "Grupo / música en directo", "text", 'placeholder="Directo grupo, contacto…"', ro)}${fSel("ficha.happy.tipo", "Happy moment", TIPOS_HAPPY.map(t => [t, t || "No lleva"]), ro)}${fIn("ficha.happy.tematica", "Temática del happy", "text", 'placeholder="Full Moon Party"', ro)}</div>
+      <div class="fields" style="margin-top:12px">${fSel("ficha.photomaton.modelo", "Fotomatón: modelo", ["", ...MODELOS_PH], ro)}${fIn("ficha.tiradasFF", "Tiradas de fuego frío", "number", 'min="0"', ro)}${fIn("ficha.grupo", "Grupo / música en directo", "text", 'placeholder="Directo grupo, contacto…"', ro)}${fSel("ficha.happy.tipo", "Happy moment", TIPOS_HAPPY.map(t => [t, t || "No lleva"]), ro)}${fIn("ficha.happy.tematica", "Temática del happy", "text", 'placeholder="Full Moon Party"', ro)}</div>
       ${equipo.length ? `<p class="muted" style="font-size:13px;margin:12px 0 0">Equipo asignado: ${esc(equipo.join(" + "))} (se cambia en «DJs, música y auxiliares»).</p>` : `<p class="muted" style="font-size:13px;margin:12px 0 0">Todavía no hay DJ asignado. Asígnalo en «DJs, música y auxiliares».</p>`}
     </section>
 
+    ${(() => { const av = avisosFicha(b); return av.length ? `<section class="banner glass" role="status"><div class="grow stack" style="gap:4px"><b>Revisa la ficha</b>${av.map(t => `<span>${esc(t)}</span>`).join("")}</div></section>` : ""; })()}
     <section class="grid g2" style="align-items:start">
-      <div class="panel glass"><h2 class="sec-h">1.º Cóctel</h2><div class="fields">${fIn("ficha.coctel.hora", "Hora inicio", "time")}${fIn("ficha.coctel.zona", "Zona", "text", 'placeholder="Césped"')}${fIn("ficha.coctel.entrada", "Canción de entrada", "text", "wide")}${fIn("ficha.coctel.ambiente", "Música ambiente", "text", "wide")}</div></div>
-      <div class="panel glass"><h2 class="sec-h">2.º Comida / cena</h2><div class="fields">${fIn("ficha.cena.hora", "Hora inicio", "time")}${fIn("ficha.cena.zona", "Zona", "text", 'placeholder="Bosquete"')}${fIn("ficha.cena.entrada", "Canción de entrada", "text", "wide")}${fIn("ficha.cena.ambiente", "Música ambiente", "text", "wide")}${fTa("ficha.cena.regalos", "Regalos (uno por línea: momento, regalo y canción)", 3, "Final 2.º plato: ramo · Dani Martín – 18 (remix)")}</div></div>
+      ${M.coctel ? `<div class="panel glass"><h2 class="sec-h">${n(M.coctel)}Cóctel</h2><div class="fields">${fIn("ficha.coctel.hora", "Hora inicio", "time")}${fIn("ficha.coctel.zona", "Zona", "text", 'placeholder="Césped"')}${fIn("ficha.coctel.entrada", "Canción de entrada", "text", "wide")}${fIn("ficha.coctel.ambiente", "Música ambiente", "text", "wide")}</div></div>` : ""}
+      ${M.comida ? `<div class="panel glass"><h2 class="sec-h">${n(M.comida)}${esc(M.titulo)}</h2><div class="fields">${fIn("ficha.cena.hora", "Hora inicio", "time")}${fIn("ficha.cena.zona", "Zona", "text", 'placeholder="Bosquete"')}${fIn("ficha.cena.entrada", "Canción de entrada", "text", "wide")}${fIn("ficha.cena.ambiente", "Música ambiente", "text", "wide")}${fTa("ficha.cena.regalos", "Regalos (uno por línea: momento, regalo y canción)", 3, "Final 2.º plato: ramo · Dani Martín – 18 (remix)")}</div></div>` : ""}
     </section>
-    <section class="panel glass"><h2 class="sec-h">3.º Barra libre</h2><div class="fields">${fIn("ficha.barra.hora", "Hora inicio", "time")}${fIn("ficha.barra.fin", "Hora fin", "time", `placeholder="${esc(sumaHoras(F.barra.hora, numHoras(F.horasBarra)))}"`)}${fIn("ficha.barra.zona", "Zona", "text", 'placeholder="Salón"')}
+    <section class="panel glass"><h2 class="sec-h">${n(true)}Barra libre</h2><div class="fields">${fIn("ficha.barra.hora", "Hora inicio", "time")}${fIn("ficha.barra.fin", "Hora fin", "time", `placeholder="${esc(sumaHoras(F.barra.hora, numHoras(F.horasBarra)))}"`)}${fIn("ficha.barra.zona", "Zona", "text", 'placeholder="Salón"')}
       ${fIn("ficha.barra.inicioBaile", "Canción inicio baile", "text", "wide")}${fTa("ficha.barra.canciones", "Canciones barra libre / indicaciones", 2, "Su lista. Nada de música cañera en el happy…")}
       ${fIn("playlist.url", "Playlist de los novios", "url", 'wide placeholder="https://open.spotify.com/playlist/…"')}
       ${fTa("ficha.barra.imprescindibles", "Canciones imprescindibles (una por línea)", 6)}${fTa("ficha.barra.prohibidas", "Canciones que no quieren que suenen (una por línea)", 2)}</div></section>
     <section class="grid g2" style="align-items:start">
-      <div class="panel glass"><h2 class="sec-h">Photomatón</h2><p class="muted" style="font-size:13.5px;margin:-6px 0 10px">Modelo: <b>${esc(F.photomaton.modelo || "sin elegir")}</b> (se elige en datos de oficina).</p><div class="fields">${fIn("ficha.photomaton.video", "Opción vídeo / boomerang", "text", 'placeholder="Foto & boomerang"')}${fSel("ficha.photomaton.album", "Álbum recopilación de fotos", ["", "Sí", "No"])}${fIn("ficha.photomaton.diseno", "Diseño de fotos", "text", 'placeholder="Tira de 3, vertical…"')}${fIn("ficha.photomaton.sello", "Sello", "text", 'placeholder="Lo mandan los novios (info@izonevents.es), Drive…"')}${fIn("ficha.photomaton.horas", "Horas", "text", 'placeholder="3H"')}</div></div>
+      <div class="panel glass"><h2 class="sec-h">Fotomatón</h2><p class="muted" style="font-size:13.5px;margin:-6px 0 10px">Modelo: <b>${esc(F.photomaton.modelo || "sin elegir")}</b> (se elige en datos de oficina).</p><div class="fields">${fIn("ficha.photomaton.video", "Opción vídeo / boomerang", "text", 'placeholder="Foto & boomerang"')}${fSel("ficha.photomaton.album", "Álbum recopilación de fotos", ["", "Sí", "No"])}${fIn("ficha.photomaton.diseno", "Diseño de fotos", "text", 'placeholder="Tira de 3, vertical…"')}${fIn("ficha.photomaton.sello", "Sello", "text", 'placeholder="Lo mandan los novios (info@izonevents.es), Drive…"')}${fIn("ficha.photomaton.horas", "Horas", "text", 'placeholder="3H"')}</div></div>
       <div class="panel glass"><h2 class="sec-h">Fuego frío y otra información</h2><div class="fields">${fTa("ficha.fuegoFrio", `Momentos del fuego frío (uno por línea)${num(F.tiradasFF) ? ` · ${num(F.tiradasFF)} tiradas` : ""}`, 3, "Baile\nHappy moment\nDurante barra (Física y química remix)")}${fIn("ficha.otros.recena", "Recena", "time")}${fIn("ficha.otros.autobus", "Primer autobús", "time")}${fTa("ficha.otros.notas", "Otra información", 3)}</div></div>
     </section>
     ${F.happy.tipo ? `<section class="panel glass"><h2 class="sec-h">${esc(F.happy.tipo)}${F.happy.tematica ? ` «${esc(F.happy.tematica)}»` : ""}</h2><div class="fields">${fIn("ficha.happy.hora", "Hora inicio", "time")}${fIn("ficha.happy.cancionSalida", "Canción de salida", "text")}${fIn("ficha.happy.zona", "Zona de preparación", "text")}
@@ -1714,16 +1841,17 @@ function partesPack(b) {
   const F = fichaDe(b), out = [F.pack ? (/^pack/i.test(F.pack) ? F.pack : "Pack " + F.pack) : packDe(b).nombre];
   if (num(F.tiradasFF)) out.push(`${num(F.tiradasFF)} tiradas de FF`);
   if (F.grupo) out.push(/directo|grupo/i.test(F.grupo) ? "Directo grupo" : F.grupo);
-  if (F.photomaton.modelo) out.push("Photomatón " + F.photomaton.modelo);
+  if (F.photomaton.modelo) out.push("Fotomatón " + F.photomaton.modelo);
   if (F.packExtra) out.push(F.packExtra);
   return out.filter(Boolean);
 }
 function areasSonido(F) {
   const hb = numHoras(F.horasBarra), finB = F.barra.fin || sumaHoras(F.barra.hora, hb);
   const dur = (a, z) => { if (!a || !z) return 0; let d = (+z.slice(0, 2) * 60 + +z.slice(3)) - (+a.slice(0, 2) * 60 + +a.slice(3)); if (d < 0) d += 1440; return d / 60; };
-  const out = [];
-  if (F.coctel.hora) out.push([F.coctel.hora, F.cena.hora, "Ambientación cóctel", F.coctel.zona]);
-  if (F.cena.hora) out.push([F.cena.hora, F.barra.hora, "Cena", F.cena.zona]);
+  const out = [], M = momentosDe(F);
+  if (M.ceremonia && F.ceremonia.hora) out.push([F.ceremonia.hora, F.coctel.hora || F.cena.hora, "Ceremonia civil", F.ceremonia.lugar]);
+  if (M.coctel && F.coctel.hora) out.push([F.coctel.hora, F.cena.hora, "Ambientación cóctel", F.coctel.zona]);
+  if (M.comida && F.cena.hora) out.push([F.cena.hora, F.barra.hora, M.titulo, F.cena.zona]);
   if (F.barra.hora) { const d = dur(F.barra.hora, finB); out.push([F.barra.hora, finB, `Barra libre${d ? " " + (Math.round(d * 10) / 10).toString().replace(".", ",") + "H." : ""}`, F.barra.zona]); }
   return out;
 }
@@ -1734,6 +1862,7 @@ function docTiming(b) {
   const cab = `${logos()}<h1>${titulo}<br>${fecha}</h1><hr>`;
   const lista = (t, ol = true) => { const L = lineasDe(t); return L.length ? (ol ? `<ol>${L.map(x => `<li>${MAY(x)}</li>`).join("")}</ol>` : L.map(MAY).join("<br>")) : ""; };
   const linea = (l, v, cls = "bl") => v ? `<li class="${cls}">- ${l}: ${MAY(v)}</li>` : "";
+  const M = momentosDe(F), mat = extrasMaterial(b); let k = 0; const ord = () => `${++k}º.-`;
   const hm = F.happy.tipo ? `${MAY(F.happy.tipo)}${F.happy.tematica ? " " + MAY(F.happy.tematica) : ""}` : "";
   const p1 = `<section class="page">${cab}<div class="t">
     <p><b>LUGAR: ${MAY(b.lugar.nombre)}${F.catering ? " – CATERING " + MAY(F.catering) : ""}${djs.length || aux.length ? ` // DJ ${MAY([...djs, ...aux].join(" + "))}` : ""}</b></p>
@@ -1741,16 +1870,17 @@ function docTiming(b) {
     <p>Nº INVITADOS: ${esc(b.invitados || "")} ${MAY(F.perfilInvitados)}</p>
     <p class="center g" style="font-size:15px">TIPO PACK: ${MAY(partesPack(b).join(" + "))}</p>
     ${hm ? `<p class="center g" style="font-size:15px">${hm}</p>` : ""}
-    ${F.ceremonia.hora || F.ceremonia.lugar ? `<p class="p" style="font-size:15px">NOTAS: CEREMONIA ${esc(F.ceremonia.hora ? F.ceremonia.hora + "H" : "")} ${MAY(F.ceremonia.lugar)}</p>` : ""}
+    ${mat.length ? `<p class="center g" style="font-size:15px">MATERIAL Y EXTRAS: ${MAY(mat.map(e => e.d).join(" + "))}</p>` : ""}
+    ${M.ceremonia || F.ceremonia.hora || F.ceremonia.lugar ? `<p class="p" style="font-size:15px">${M.ceremonia ? "CEREMONIA CIVIL" : "NOTAS: CEREMONIA"} ${esc(F.ceremonia.hora ? F.ceremonia.hora + "H" : "")} ${MAY(F.ceremonia.lugar)}</p>` : ""}
     ${F.planner && !/^no/i.test(F.planner) ? `<p><b>WEDDING PLANNER:</b> ${MAY(F.planner)}</p>` : ""}${F.contacto ? `<p><b>CONTACTO FINCA:</b> ${MAY(F.contacto)}</p>` : ""}
     <p><b>ÁREAS DE SONIDO:</b></p><div class="areas">${areasSonido(F).map(([a, z, t, zona]) => `<span>${esc(a)} – ${esc(z || "")}</span><span>${MAY(t)}${zona ? ` - <span class="r">${MAY(zona)}</span>` : ""}</span>`).join("")}</div>
-    <p class="sec"><i>1º.-</i>COCKTAIL:</p><ul class="d">${linea("HORA INICIO COCKTAIL", F.coctel.hora && F.coctel.hora + "H", "g")}${linea("CANCIÓN ENTRADA", F.coctel.entrada)}${linea("MÚSICA AMBIENTE", F.coctel.ambiente)}</ul>
-    <p class="sec"><i>2º.-</i>CENA:</p><ul class="d">${linea("HORA INICIO CENA", F.cena.hora && F.cena.hora + "H", "g")}${linea("CANCIÓN ENTRADA", F.cena.entrada)}${linea("MÚSICA AMBIENTE", F.cena.ambiente)}${lineasDe(F.cena.regalos).length ? `<li class="bl">- REGALOS:${lista(F.cena.regalos)}</li>` : ""}</ul>
-    <p class="sec"><i>3º.-</i>BARRA LIBRE:</p><ul class="d">${linea("HORA INICIO BARRA LIBRE", F.barra.hora && F.barra.hora + "H", "g")}${linea("CANCIÓN INICIO BAILE", F.barra.inicioBaile)}${linea("CANCIONES BARRA LIBRE", F.barra.canciones)}
+    ${M.coctel ? `<p class="sec"><i>${ord()}</i>COCKTAIL:</p><ul class="d">${linea("HORA INICIO COCKTAIL", F.coctel.hora && F.coctel.hora + "H", "g")}${linea("CANCIÓN ENTRADA", F.coctel.entrada)}${linea("MÚSICA AMBIENTE", F.coctel.ambiente)}</ul>` : ""}
+    ${M.comida ? `<p class="sec"><i>${ord()}</i>${MAY(M.titulo)}:</p><ul class="d">${linea("HORA INICIO " + MAY(M.titulo), F.cena.hora && F.cena.hora + "H", "g")}${linea("CANCIÓN ENTRADA", F.cena.entrada)}${linea("MÚSICA AMBIENTE", F.cena.ambiente)}${lineasDe(F.cena.regalos).length ? `<li class="bl">- REGALOS:${lista(F.cena.regalos)}</li>` : ""}</ul>` : ""}
+    <p class="sec"><i>${ord()}</i>BARRA LIBRE:</p><ul class="d">${linea("HORA INICIO BARRA LIBRE", F.barra.hora && F.barra.hora + "H", "g")}${linea("CANCIÓN INICIO BAILE", F.barra.inicioBaile)}${linea("CANCIONES BARRA LIBRE", F.barra.canciones)}
       ${b.playlist.url ? `<li><a href="${esc(b.playlist.url)}" style="color:#0563c1">${esc(b.playlist.url)}</a></li>` : ""}
       ${lineasDe(F.barra.imprescindibles).length ? `<li class="bl">- CANCIONES IMPRESCINDIBLES:${lista(F.barra.imprescindibles)}</li>` : ""}
       ${lineasDe(F.barra.prohibidas).length ? `<li class="r center">CANCIONES QUE NO QUIEREN QUE SE PONGAN: ${lista(F.barra.prohibidas, false)}</li>` : ""}</ul>
-    ${F.photomaton.modelo || F.extras.PH ? `<p class="sec rose">PHOTOMATON</p><ul class="d" style="margin-left:0">${linea("OPCIÓN VIDEO", F.photomaton.video, "rose")}${linea("ÁLBUM RECOPILACIÓN FOTOS", F.photomaton.album, "rose")}${linea("DISEÑO FOTOS", F.photomaton.diseno, "rose")}${linea("SELLO", F.photomaton.sello, "rose")}${linea("MODELO", F.photomaton.modelo, "rose")}${linea("HORAS", F.photomaton.horas, "rose")}</ul>` : ""}
+    ${F.photomaton.modelo || F.extras.PH ? `<p class="sec rose">FOTOMATÓN</p><ul class="d" style="margin-left:0">${linea("OPCIÓN VIDEO", F.photomaton.video, "rose")}${linea("ÁLBUM RECOPILACIÓN FOTOS", F.photomaton.album, "rose")}${linea("DISEÑO FOTOS", F.photomaton.diseno, "rose")}${linea("SELLO", F.photomaton.sello, "rose")}${linea("MODELO", F.photomaton.modelo, "rose")}${linea("HORAS", F.photomaton.horas, "rose")}</ul>` : ""}
     ${lineasDe(F.fuegoFrio).length || F.otros.recena || F.otros.autobus || F.otros.notas ? `<p class="sec r">OTRA INFORMACIÓN:</p>
       ${lineasDe(F.fuegoFrio).length ? `<p class="r">${num(F.tiradasFF) || lineasDe(F.fuegoFrio).length} TIRADAS DE FUEGO FRÍO:</p><p class="r">${lineasDe(F.fuegoFrio).map((x, i) => `${i + 1}. ${MAY(x)}`).join("<br><br>")}</p>` : ""}
       ${F.otros.recena || F.otros.autobus ? `<p class="r">${[F.otros.recena && "RECENA " + F.otros.recena + "H", F.otros.autobus && "PRIMER AUTOBUS " + F.otros.autobus + "H"].filter(Boolean).join(" / ")}</p>` : ""}
@@ -1776,7 +1906,7 @@ function docFormulario(b) {
     <h3>BARRA LIBRE</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">${l("- Hora inicio barra libre:", F.barra.hora)}${l("ZONA:", F.barra.zona)}</div>${l("- Canción inicio baile:", F.barra.inicioBaile)}${l("- Canciones barra libre:", F.barra.canciones)}
     <div class="l">- Canciones que no queráis que suenen:</div><div class="pre">${v(F.barra.prohibidas)}</div><div class="l">- 10 canciones imprescindibles:</div><div class="pre">${v(F.barra.imprescindibles)}</div></section>`;
   const p2 = `<section class="page form"><div class="logo1"><b>I</b>-ZONE<small>events</small></div>
-    <h3>PHOTOMATON</h3><table style="width:60%"><tr>${MODELOS_PH.map(m => `<th>${m.toUpperCase()}</th>`).join("")}</tr><tr>${MODELOS_PH.map(m => `<td>${F.photomaton.modelo === m ? "X" : ""}</td>`).join("")}</tr></table>
+    <h3>FOTOMATÓN</h3><table style="width:60%"><tr>${MODELOS_PH.map(m => `<th>${m.toUpperCase()}</th>`).join("")}</tr><tr>${MODELOS_PH.map(m => `<td>${F.photomaton.modelo === m ? "X" : ""}</td>`).join("")}</tr></table>
     ${l("- Opción video / Boomerang:", F.photomaton.video)}${l("- Álbum recopilación fotos:", F.photomaton.album)}${l("- Diseño fotos:", F.photomaton.diseno)}${l("- Sello (enviar a info@izonevents.es):", F.photomaton.sello)}${l("HORAS:", F.photomaton.horas)}
     <h3>OTRA INFORMACIÓN</h3><div class="pre">${v([num(F.tiradasFF) ? `${num(F.tiradasFF)} TIRADAS DE FUEGO FRÍO` : "", F.fuegoFrio, F.grupo, F.happy.tipo ? `${F.happy.tipo}${F.happy.tematica ? " – temática " + F.happy.tematica : ""}${F.happy.hora ? " sale a las " + F.happy.hora : ""}` : "", F.catering ? "Catering " + F.catering : "", F.otros.recena ? "Recena " + F.otros.recena : "", F.otros.autobus ? "Primer autobús " + F.otros.autobus : "", F.otros.notas].filter(Boolean).join("\n"))}</div></section>`;
   abrirDocumento(`Formulario ${nombreCorto(b)}`, p1 + p2);
@@ -2103,6 +2233,11 @@ async function accionSeg(act, el) {
   switch (act) {
     case "salir": cerrarSesion("Cerró sesión"); return true;
     case "menu": ui.menu = !ui.menu; render(); return true;
+    case "reu-terminar-gate": confirmar("¿Terminar la reunión ahora?", "El acceso al CRM vuelve a ser normal para todo el equipo. La reunión queda en el registro.", "Terminar", async () => {
+        ui.gateBusy = true; render(); const { error } = await sb.rpc("terminar_reunion", { reunion: sec.reunion.id }); ui.gateBusy = false;
+        if (error) { ui.gateErr = errTxt(error); render(); return; }
+        try { ui.gateErr = ""; const m = await tomarSesion(sec.accesoId, ""); if (m) ui.gateErr = m; } catch (er) { ui.gateErr = errTxt(er); } render(); toast("Reunión terminada"); }); return true;
+    case "menu-cerrar": ui.menu = false; render(); $("#userbtn").focus(); return true;
     case "mi-clave": ui.menu = false; ui.claveDe = sec.yo.id; ui.formErr = ""; ui.formBusy = false; ui.modal = "clave"; render(); setTimeout(() => { const n = $("#m-actual"); n && n.focus(); }, 30); return true;
     case "acc-f": ui.accF = el.dataset.v; render(); return true;
     case "acc-csv": descargar(`izone-accesos-${hoy()}.csv`, "text/csv", accesosCsv()); return true;
@@ -2379,8 +2514,10 @@ function renderNav() {
   const yo = perfil();
   $("#userbtn").innerHTML = `<span class="avatar">${esc(iniciales(yo.nombre))}</span><span class="un">${esc(yo.nombre)}</span>${ICON.chev}`;
   $("#userbtn").setAttribute("aria-expanded", String(!!ui.menu)); $("#userbtn").setAttribute("aria-label", `${yo.nombre}, ${rolNombre(yo.rol)}: abrir menú`);
-  $("#umenu").hidden = !ui.menu; $("#umenu").innerHTML = ui.menu ? vistaMenu() : "";
-  if (ui.menu) ajustarMenu();
+  { const um = $("#umenu"), html = ui.menu ? vistaMenu() : "", abierto = !um.hidden;
+    um.hidden = !ui.menu; $("#umscrim").hidden = !ui.menu;
+    if (um._html !== html) { const sc = um.querySelector(".um-scroll"), y = sc ? sc.scrollTop : 0; um.innerHTML = html; um._html = html; const sc2 = um.querySelector(".um-scroll"); if (sc2 && abierto) sc2.scrollTop = y; }
+    if (ui.menu) { colocarMenu(); if (!abierto) setTimeout(() => { const f = um.querySelector('[aria-current="page"]') || um.querySelector(".um-scroll a, .um-scroll button"); f && f.focus({ preventScroll: true }); }, 30); } }
   const titles = { llamadas: "Registro de llamadas", reuniones: "Reuniones", disponibilidad: "Disponibilidad del equipo", calendario: "Calendario", panel: "Panel", bodas: "Bodas", estadisticas: "Estadísticas", ajustes: "Ajustes", avisos: "Avisos", equipo: "Equipo y permisos", accesos: "Historial de accesos", datos: "Base de datos" };
   const b = bodaActual();
   $("#title").textContent = ui.ruta === "boda" ? (b ? nombres(b) : "Boda") : titles[ui.ruta];
@@ -2444,7 +2581,7 @@ function vistaAvisos(full) {
   const av = avisos();
   const items = av.map(a => `<div class="item"><span class="sev ${a.sev}"></span><div class="grow"><div class="t">${esc(nombres(a.b))}</div><div class="s">${esc(a.t)}${a.k === "seg" ? " · " + fecha(a.fecha) : a.b.fecha ? " · boda el " + fecha(a.b.fecha) : ""}</div></div>
     ${a.k === "seg" ? `<button class="btn btn-sm" data-act="seg-hecho" data-id="${a.b.id}" type="button">Hecho</button>` : ""}
-    <a class="btn btn-sm btn-ghost" href="#boda-${a.b.id}" data-tab="${{ seg: "seguimiento", inc: "incidencias", pago: "presupuesto", pack: "presupuesto", boda: "resumen", equipo: "equipo" }[a.k]}">Abrir</a></div>`);
+    <a class="btn btn-sm btn-ghost" href="#boda-${a.b.id}" data-tab="${{ seg: "seguimiento", inc: "incidencias", pago: "presupuesto", pack: "presupuesto", boda: "resumen", equipo: "equipo", material: "ficha" }[a.k]}">Abrir</a></div>`);
   const shown = full ? items : items.slice(0, 8);
   return `<div class="panel glass"><h2 class="sec-h">Avisos y seguimientos<span class="spacer"></span>${!full && items.length > 8 ? `<a class="btn btn-sm btn-ghost" href="#avisos">Ver los ${items.length}</a>` : ""}</h2>
     <p class="muted" style="margin:-6px 0 10px;font-size:13.5px">Cada boda tiene un seguimiento cada ${A.frecuencia == 1 ? "mes" : A.frecuencia + " meses"}. Al marcarlo como hecho se programa el siguiente.${store.mode === "local" && "Notification" in window && window.top === window ? " Puedes activar avisos del navegador en Ajustes." : ""}</p>
@@ -2457,12 +2594,31 @@ function vistaBodas() {
   const q = ui.q.trim().toLowerCase();
   let L = lista().filter(b => ({ proximas: pendienteDeBoda(b), sincerrar: sinCerrar(b), cerradas: b.estado === "Cerrada", todas: true, provisional: b.packProvisional && activa(b), celebradas: b.estado === "Celebrada" || (activa(b) && b.fecha && dias(b.fecha) < 0), canceladas: b.estado === "Cancelada" }[ui.filtro]));
   if (q) L = L.filter(b => [nombres(b), b.lugar.nombre, b.lugar.localidad, b.captacion.detalle, packDe(b).nombre, ...b.djs.map(d => d.nombre)].join(" ").toLowerCase().includes(q));
+  if (ui.extra) L = L.filter(b => b.ficha && b.ficha.extras && b.ficha.extras[ui.extra]);
   if (ui.filtro === "celebradas") L.reverse();
+  const optEx = fichaExtras().filter(e => e.c !== "HBL");
   return `<section class="panel glass" style="padding:14px 16px"><div class="row">
       ${filtros.map(([k, l]) => `<button class="chipbtn" type="button" data-act="filtro" data-v="${k}" aria-pressed="${ui.filtro === k}">${l}</button>`).join("")}
-      <span style="flex:1"></span><input type="search" id="buscar" placeholder="Buscar novios, lugar, DJ, planner…" value="${esc(ui.q)}" style="max-width:300px" aria-label="Buscar bodas">
+      <span style="flex:1"></span><select id="filtro-extra" aria-label="Filtrar por extra" style="max-width:220px"><option value="">Todos los extras</option>${optEx.map(e => `<option value="${esc(e.c)}" ${ui.extra === e.c ? "selected" : ""}>Con ${esc(e.d)} (${esc(e.c)})</option>`).join("")}</select>
+      <input type="search" id="buscar" placeholder="Buscar novios, lugar, DJ, planner…" value="${esc(ui.q)}" style="max-width:300px" aria-label="Buscar bodas">
     </div></section>
-    ${L.length ? `<section class="cards">${L.map(tarjeta).join("")}</section>` : `<section class="panel glass empty"><p class="muted">No hay bodas en esta vista.</p><button class="btn btn-primary" data-act="nueva" type="button">${ICON.plus}Añadir boda</button></section>`}`;
+    ${L.length ? `<section class="cards">${L.map(tarjeta).join("")}</section>` : `<section class="panel glass empty"><p class="muted">No hay bodas en esta vista.</p><button class="btn btn-primary" data-act="nueva" type="button">${ICON.plus}Añadir boda</button></section>`}
+    ${editaOficina() ? vistaPapelera() : ""}`;
+}
+/* --- Papelera: las bodas borradas se guardan 30 días --- */
+const papelera = { abierta: false, cargando: false, lista: null, error: "" };
+async function cargarPapelera() {
+  papelera.cargando = true; papelera.error = ""; render();
+  const { data, error } = await sb.from("bodas_papelera").select("id,data,borrado,borrado_por").order("borrado", { ascending: false });
+  papelera.cargando = false; if (error) papelera.error = errTxt(error); else papelera.lista = data || []; render();
+}
+function vistaPapelera() {
+  if (!papelera.abierta) return `<section class="row" style="justify-content:flex-end"><button class="btn btn-sm btn-ghost" type="button" data-act="pap-abrir">Papelera de bodas borradas</button></section>`;
+  const L = papelera.lista || [];
+  return `<section class="panel glass"><h2 class="sec-h">Papelera<span class="chip line">${L.length}</span><span class="spacer"></span><button class="btn btn-sm btn-ghost" type="button" data-act="pap-cerrar">Ocultar</button></h2>
+    <p class="muted" style="font-size:13.5px;margin:-6px 0 12px">Las bodas borradas se pueden recuperar durante 30 días, con su presupuesto y contrato. Después se borran del todo.</p>
+    ${papelera.cargando ? `<p class="muted">Cargando…</p>` : papelera.error ? `<p class="err">${esc(papelera.error)}</p>` : L.length ? `<div class="list">${L.map(r => { const b = normalizar(r.data, r.id), q = 30 - Math.floor((Date.now() - new Date(r.borrado).getTime()) / 864e5);
+      return `<div class="item"><div class="grow"><div class="t">${esc(nombres(b))}${b.fecha ? " · " + esc(fecha(b.fecha)) : ""}</div><div class="s muted">Borrada el ${esc(fh(r.borrado))}${r.borrado_por ? " por " + esc(r.borrado_por) : ""} · ${Math.max(0, q)} días para recuperarla</div></div><button class="btn btn-sm" type="button" data-act="pap-recuperar" data-id="${esc(r.id)}">Recuperar</button></div>`; }).join("")}</div>` : `<p class="muted">La papelera está vacía.</p>`}</section>`;
 }
 function tarjeta(b) {
   const c = calc(b), d = b.fecha ? dias(b.fecha) : null, inc = b.incidencias.filter(i => i.estado !== "Resuelta").length;
@@ -2501,7 +2657,8 @@ function vistaBoda() {
   </section>
   ${asist}
   <nav class="tabs glass" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" data-act="tab" data-v="${k}" aria-selected="${ui.tab === k}">${l}${k === "incidencias" && nInc ? `<span class="n">${nInc}</span>` : ""}</button>`).join("")}</nav>
-  ${{ resumen: tabResumen, equipo: tabEquipo, ficha: tabFicha, presupuesto: tabPresupuesto, contrato: tabContrato, incidencias: tabIncidencias, seguimiento: tabSeguimiento }[ui.tab](b)}`;
+  ${(() => { const h = { resumen: tabResumen, equipo: tabEquipo, ficha: tabFicha, presupuesto: tabPresupuesto, contrato: tabContrato, incidencias: tabIncidencias, seguimiento: tabSeguimiento }[ui.tab](b);
+    return !editaOficina() && ["resumen", "seguimiento"].includes(ui.tab) ? `<p class="muted ro-nota">Solo lectura: estos datos los cambian administración o coordinación.</p><fieldset class="ro" disabled>${h}</fieldset>` : h; })()}`;
 }
 
 function tabResumen(b) {
@@ -2533,7 +2690,7 @@ function tabResumen(b) {
       <div class="fields" style="margin-top:14px">${area("notas", "Notas generales", 3, "Gustos, peticiones especiales, horarios de la finca…")}</div>
     </div>
   </section>
-  <section class="panel glass row" style="justify-content:space-between"><span class="muted">Creada el ${fecha(b.creado)}. Todo se guarda solo mientras escribes.</span><button class="btn btn-sm btn-danger" data-act="borrar-boda" type="button">Borrar boda</button></section>`;
+  <section class="panel glass row" style="justify-content:space-between"><span class="muted">Creada el ${fecha(b.creado)}. Todo se guarda solo mientras escribes.</span>${editaOficina() ? `<button class="btn btn-sm btn-danger" data-act="borrar-boda" type="button">Borrar boda</button>` : ""}</section>`;
 }
 
 function personas(b, key, titulo, min) {
@@ -2548,13 +2705,13 @@ function personas(b, key, titulo, min) {
 function tabEquipo(b) {
   const url = (b.playlist.url || "").trim(); const okUrl = /^https?:\/\//i.test(url);
   return `<section class="grid g2" style="align-items:start">
-    <div class="stack" style="gap:18px">${personas(b, "djs", "DJs", 1)}${personas(b, "auxiliares", "Auxiliares", 0)}
-      <p class="muted" style="font-size:13.5px;margin:0 6px">Todo se suma solo al presupuesto: ${eur(A.precios.horaExtraDj)} por hora extra de DJ, ${eur(A.precios.horaExtraAux)} por hora extra de auxiliar, ${eur(A.precios.auxiliarExtra)} por cada auxiliar a partir del ${num(A.auxIncluidos) + 1}.º y ${eur(A.precios.djExtra)} por cada DJ adicional (cámbialo en Ajustes).</p></div>
+    <div class="stack" style="gap:18px">${editaOficina() ? "" : `<p class="muted ro-nota">El equipo y las horas extra los cambian administración o coordinación.</p>`}<fieldset class="ro" ${editaOficina() ? "" : "disabled"}>${personas(b, "djs", "DJs", 1)}${personas(b, "auxiliares", "Auxiliares", 0)}
+      <p class="muted" style="font-size:13.5px;margin:0 6px">Todo se suma solo al presupuesto: ${eur(A.precios.horaExtraDj)} por hora extra de DJ, ${eur(A.precios.horaExtraAux)} por hora extra de auxiliar, ${eur(A.precios.auxiliarExtra)} por cada auxiliar a partir del ${num(A.auxIncluidos) + 1}.º y ${eur(A.precios.djExtra)} por cada DJ adicional (cámbialo en Ajustes).</p></fieldset></div>
     <div class="stack" style="gap:18px">
       <div class="panel glass"><h2 class="sec-h">Playlist de la boda</h2>
         <div class="fields">${inp("playlist.url", "Enlace a la playlist (Spotify, Apple Music…)", "url", "wide placeholder=\"https://open.spotify.com/playlist/…\"")}${inp("playlist.canciones", "Canciones en la playlist", "number")}</div>
         <div class="row" style="margin-top:12px">${okUrl ? `<a class="btn btn-sm" href="${esc(url)}" target="_blank" rel="noopener">${ICON.ext}Abrir playlist</a><button class="btn btn-sm btn-ghost" type="button" data-act="copiar" data-txt="${esc(url)}">Copiar enlace</button>` : `<span class="muted" style="font-size:13.5px">Pega el enlace para abrirlo desde aquí.</span>`}</div></div>
-      ${vistaPdf(b)}
+      ${editaOficina() ? vistaPdf(b) : ""}
       ${tablaPeticiones(b)}
       </div></div></section>`;
 }
@@ -2578,6 +2735,7 @@ function tabPresupuesto(b) {
     <button class="btn btn-sm" type="button" data-act="copiar-doc" data-doc="presupuesto">Copiar texto</button>
     ${enIframe ? "" : `<button class="btn btn-sm" type="button" data-act="imprimir">Imprimir / PDF</button>`}
   </section>
+  ${(() => { const sin = c.auto.filter(l => l.extra && !l.precio); return sin.length ? `<section class="banner glass"><div class="grow"><b>${sin.length === 1 ? "Un extra marcado no tiene precio" : sin.length + " extras marcados no tienen precio"}:</b> ${esc(sin.map(l => nombreExtra(l.extra)).join(", "))}. Ponle precio aquí para esta boda o en Ajustes › Extras para todas, o márcalo como incluido en el pack.</div></section>` : ""; })()}
   ${P.estado === "Aceptado" && P.totalAceptado != null && Math.abs(c.total - P.totalAceptado) > 0.5 ? `<section class="banner glass"><div class="grow"><b>El total ha cambiado desde que lo aceptaron:</b> ${eur(P.totalAceptado)} → ${eur(c.total)}. Envíales el presupuesto actualizado.</div><button class="btn btn-sm" type="button" data-act="pres-ok">Marcar como comunicado</button></section>` : ""}
   <p class="muted" style="margin:0 4px;font-size:13px">El presupuesto se recalcula solo con cualquier cambio: pack, happy moment, número de DJs y auxiliares, horas extra, conceptos, descuento o IVA.</p>
   <article class="doc printable" id="doc-presupuesto">
@@ -2776,6 +2934,7 @@ function vistaStats() {
   <section class="grid g2" style="align-items:start">
     <div class="panel glass"><h2 class="sec-h">Lugares</h2>${barras(lugares.slice(0, 8))}</div>
     <div class="panel glass"><h2 class="sec-h">Packs contratados</h2>${barras(packs)}</div>
+    <div class="panel glass"><h2 class="sec-h">Extras contratados</h2>${barras(fichaExtras().filter(e => e.c !== "HBL").map(e => ({ l: `${e.d} (${e.c})`, n: L.filter(b => b.ficha && b.ficha.extras && b.ficha.extras[e.c]).length })).filter(x => x.n).sort((a, b) => b.n - a.n))}</div>
     <div class="panel glass"><h2 class="sec-h">Captación de clientes</h2>${barras(canales)}</div>
     <div class="panel glass"><h2 class="sec-h">Playlists con más canciones</h2>${barras(L.filter(b => cancion(b)).sort((a, b) => cancion(b) - cancion(a)).slice(0, 8).map(b => ({ l: nombreCorto(b), n: cancion(b) })))}</div>
   </section>`;
@@ -2820,6 +2979,7 @@ function vistaAjustes() {
     <p class="muted" style="font-size:13.5px;margin:-6px 0 12px">Las palabras entre llaves se sustituyen por los datos de cada boda. Revisad el texto con vuestro asesor antes de usarlo.</p>
     <div class="row" style="gap:6px;margin-bottom:12px">${vars0.map(v => `<span class="chip line" style="font-family:ui-monospace,monospace;font-size:12px">{{${v}}}</span>`).join("")}</div>
     <textarea id="s-contrato" data-s="contrato" rows="26" style="font-size:14px">${esc(A.contrato)}</textarea></section>
+  ${panelExtras()}
   <section class="grid g2" style="align-items:start">
     <div class="panel glass"><h2 class="sec-h">Copias y calendario</h2>
       <p class="muted" style="font-size:13.5px;margin:-6px 0 12px">${store.mode === "db" ? "Las bodas se guardan en el servidor del CRM. Puedes descargar una copia cuando quieras." : "Las bodas se guardan solo en este navegador. Descarga una copia de vez en cuando."}</p>
@@ -2827,12 +2987,32 @@ function vistaAjustes() {
     ${panelGoogleCalendar()}
     <div class="panel glass"><h2 class="sec-h">Canales de captación</h2>
       <div class="fields"><label class="f wide"><span>Uno por línea</span><textarea id="s-canales" data-canales="1" rows="6">${esc(A.canales.join("\n"))}</textarea></label></div></div>
-    <div class="panel glass"><h2 class="sec-h">Columnas de extras de la ficha DJ</h2>
-      <p class="muted" style="font-size:13.5px;margin:-6px 0 12px">Las siglas de la tabla del formulario y lo que significan. Una por línea, con el formato «SIGLA = descripción». HBL es la casilla de horas de barra libre.</p>
-      <div class="fields"><label class="f wide"><span>Siglas</span><textarea id="s-fichaExtras" data-s="fichaExtras" rows="8">${esc(A.fichaExtras || FICHA_EXTRAS_DEF)}</textarea></label></div></div>
   </section>`;
 }
 
+/* Ajustes › Extras: siglas de la ficha, precio, unidades y packs que los incluyen */
+function panelExtras() {
+  if (!Array.isArray(A.extrasCat)) A.extrasCat = clone(EXTRAS_DEF);
+  const fila = (e, i) => `<tr><td><input type="text" style="width:72px;font-weight:700" id="xc-${i}-c" data-xc="${i}" data-xk="c" value="${esc(e.c)}" aria-label="Sigla"></td>
+      <td><input type="text" style="min-width:180px" id="xc-${i}-d" data-xc="${i}" data-xk="d" value="${esc(e.d)}" aria-label="Descripción de ${esc(e.c)}"></td>
+      <td class="num"><input type="number" min="0" step="any" style="width:96px;text-align:right" id="xc-${i}-precio" data-xc="${i}" data-xk="precio" value="${e.precio ? esc(e.precio) : ""}" placeholder="—" aria-label="Precio de ${esc(e.c)}"></td>
+      <td class="num">${MOMENTOS.includes(String(e.c).toUpperCase()) ? `<span class="muted" title="Es una parte del día, no material">—</span>` : `<input type="number" min="0" step="1" style="width:70px;text-align:right" id="xc-${i}-stock" data-xc="${i}" data-xk="stock" value="${e.stock === "" || e.stock == null ? "" : esc(e.stock)}" placeholder="—" aria-label="Unidades de ${esc(e.c)}">`}</td>
+      ${A.packs.map(p => `<td style="text-align:center"><input type="checkbox" id="xp-${i}-${esc(p.id)}" data-xp="${i}" data-pack="${esc(p.id)}" ${(e.packs || []).includes(p.id) ? "checked" : ""} aria-label="${esc(e.c)} incluido en ${esc(p.nombre)}" style="width:18px;height:18px;accent-color:var(--accent)"></td>`).join("")}
+      <td><button class="btn btn-sm btn-ghost btn-danger" type="button" data-act="ex-del" data-i="${i}" aria-label="Quitar ${esc(e.c)}">${ICON.x}</button></td></tr>`;
+  return `<section class="panel glass"><h2 class="sec-h">Extras y siglas de la ficha<span class="spacer"></span><button class="btn btn-sm" type="button" data-act="ex-add">${ICON.plus}Añadir extra</button></h2>
+    <p class="muted" style="font-size:13.5px;margin:-6px 0 12px">Son las columnas del formulario de la ficha DJ. Si un extra marcado en una boda no está incluido en su pack, se suma solo al presupuesto con este precio. «Unidades» es lo que hay en el almacén: si el mismo día hay más bodas con ese extra, sale un aviso. HBL son horas de barra libre (no se cobran aquí). CC, CK, CO y CE marcan las partes del día y solo se cobran si les pones precio.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Sigla</th><th>Descripción</th><th class="num">Precio (€)</th><th class="num">Unidades</th>${A.packs.map(p => `<th style="text-align:center">En ${esc(p.nombre.replace(/^pack\s+/i, ""))}</th>`).join("")}<th></th></tr></thead>
+    <tbody>${A.extrasCat.map(fila).join("")}</tbody></table></div></section>`;
+}
+function inputExtras(el) {
+  const D = el.dataset;
+  if (D.xc == null && D.xp == null) return false;
+  if (!puede("ajustes")) return true;
+  if (!Array.isArray(A.extrasCat)) A.extrasCat = clone(EXTRAS_DEF);
+  if (D.xc != null) { const e = A.extrasCat[+D.xc]; if (!e) return true; const k = D.xk; e[k] = k === "precio" ? (el.value === "" ? 0 : Number(el.value)) : k === "stock" ? (el.value === "" ? "" : Number(el.value)) : k === "c" ? el.value.toUpperCase().replace(/\s+/g, "") : el.value; }
+  else { const e = A.extrasCat[+D.xp]; if (!e) return true; const set = new Set(e.packs || []); el.checked ? set.add(D.pack) : set.delete(D.pack); e.packs = [...set]; }
+  guardarAjustes(); render(); return true;
+}
 /* ---------- Modal: añadir boda ---------- */
 function vistaModal() {
   if (["usuario", "clave", "temporal", "temporal-ok"].includes(ui.modal)) return vistaModalSeg();
@@ -2928,8 +3108,11 @@ document.addEventListener("submit", e => {
 document.addEventListener("input", e => {
   const el = e.target, D = el.dataset;
   if (!perfil()) return;
-  if (inputSeg(el) || inputDb(el) || inputMejoras(el) || inputDisp(el) || inputPdf(el)) return;
-  if (D.b != null) { const b = bodaActual(); if (!b) return; setPath(b, D.b, val(el)); if (D.b === "presupuesto.estado" && el.value === "Aceptado" && !b.presupuesto.aceptado) b.presupuesto.aceptado = hoy(); guardarBoda(b); render(); }
+  if (inputSeg(el) || inputDb(el) || inputExtras(el) || inputMejoras(el) || inputDisp(el) || inputPdf(el)) return;
+  if (D.b != null) { const b = bodaActual(); if (!b) return;
+    if (!editaOficina() && !campoLibre(D.b)) { toast("Este dato solo lo cambian administración o coordinación"); render(); return; }
+    setPath(b, D.b, val(el));
+    if (D.b === "ficha.photomaton.modelo" && el.value) fichaDe(b).extras.PH = true; if (D.b === "presupuesto.estado" && el.value === "Aceptado" && !b.presupuesto.aceptado) b.presupuesto.aceptado = hoy(); guardarBoda(b); render(); }
   else if (D.pack != null) { const b = bodaActual(); if (b) cambiarPack(b, el.value); render(); }
   else if (D.s != null) { setPath(A, D.s, val(el)); guardarAjustes(); render(); }
   else if (D.canales) { A.canales = el.value.split("\n").map(s => s.trim()).filter(Boolean); if (!A.canales.length) A.canales = ["Otro"]; guardarAjustes(); }
@@ -2939,6 +3122,7 @@ document.addEventListener("input", e => {
   else if (D.calseg) { ui.calSeg = el.checked; render(); }
   else if (D.caltodas) { ui.calTodas = el.checked; render(); }
   else if (el.id === "buscar") { ui.q = el.value; render(); }
+  else if (el.id === "filtro-extra") { ui.extra = el.value; render(); }
 });
 document.addEventListener("change", e => { if (e.target.dataset.canales) render(); });
 document.addEventListener("keydown", e => {
@@ -2956,7 +3140,7 @@ $("#importfile").addEventListener("change", async e => {
 });
 
 document.addEventListener("click", async e => {
-  if (ui.menu && !e.target.closest("#userbtn") && !e.target.closest("#umenu a, #umenu button")) { ui.menu = false; render(); if (!e.target.closest("[data-act], a")) return; }
+  if (ui.menu && !e.target.closest("#userbtn") && (!e.target.closest("#umenu") || e.target.closest("#umenu a, #umenu button.um-item"))) { ui.menu = false; render(); if (!e.target.closest("[data-act], a")) return; }
   const link = e.target.closest('a[href^="#"]');
   if (link) {
     e.preventDefault(); ui.menu = false;
@@ -2999,13 +3183,21 @@ document.addEventListener("click", async e => {
     case "copiar": try { await navigator.clipboard.writeText(el.dataset.txt); toast("Copiado"); } catch { toast("No se pudo copiar"); } break;
     case "copiar-doc": { const n = document.getElementById("doc-" + el.dataset.doc); const t = el.dataset.doc === "contrato" ? textoContrato(b) : n.innerText; try { await navigator.clipboard.writeText(t); toast("Texto copiado"); } catch { const r = document.createRange(); r.selectNodeContents(n); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Texto seleccionado: pulsa Ctrl+C"); } break; }
     case "imprimir": window.print(); break;
-    case "borrar-boda": confirmar(`¿Borrar la boda de ${nombres(b)}?`, "Se borrarán sus datos, presupuesto, contrato, incidencias y seguimientos. No se puede deshacer.", "Borrar boda", async () => { const id = b.id; ir("bodas"); await borrarBoda(id); toast("Boda borrada"); }); break;
+    case "borrar-boda": confirmar(`¿Borrar la boda de ${nombres(b)}?`, "Pasa a la papelera con su presupuesto y contrato. Se puede recuperar durante 30 días desde Bodas › Papelera.", "Borrar boda", async () => { const id = b.id; ir("bodas"); await borrarBoda(id); toast("Boda borrada"); }); break;
     case "ejemplos": for (const x of ejemplos()) guardarBoda(normalizar(x, x.id)); render(); toast("Bodas de ejemplo cargadas"); break;
     case "borrar-ejemplos": confirmar("¿Borrar las bodas de ejemplo?", "Solo se borran las marcadas como ejemplo. Tus bodas no se tocan.", "Borrar ejemplos", async () => { for (const x of lista().filter(x => x.ejemplo)) await borrarBoda(x.id); toast("Ejemplos borrados"); }); break;
     case "add-pack": A.packs.push({ id: uid("p"), nombre: "Nuevo pack", precio: 0, incluye: "" }); guardarAjustes(); render(); break;
     case "del-pack": { const p = A.packs[i]; const usos = lista().filter(x => x.packId === p.id).length; confirmar(`¿Borrar ${p.nombre}?`, usos ? `Lo usan ${usos} bodas; pasarán a mostrarse con el pack básico hasta que les asignes otro.` : "Ninguna boda lo usa.", "Borrar pack", () => { A.packs.splice(i, 1); guardarAjustes(); }); break; }
     case "pack-up": [A.packs[i - 1], A.packs[i]] = [A.packs[i], A.packs[i - 1]]; guardarAjustes(); render(); break;
     case "pack-down": [A.packs[i + 1], A.packs[i]] = [A.packs[i], A.packs[i + 1]]; guardarAjustes(); render(); break;
+    case "pap-abrir": papelera.abierta = true; cargarPapelera(); break;
+    case "pap-cerrar": papelera.abierta = false; render(); break;
+    case "pap-recuperar": { const id = el.dataset.id; const { error } = await sb.rpc("restaurar_boda", { boda: id }); if (error) { toast("No se pudo recuperar: " + errTxt(error)); break; }
+      const [m, e2] = await Promise.all([sb.from("bodas").select("id,data,actualizado").eq("id", id).maybeSingle(), puede("economico") ? sb.from("bodas_economico").select("boda_id,data,actualizado").eq("boda_id", id).maybeSingle() : Promise.resolve({ data: null })]);
+      if (m.data) { store.main[id] = m.data.data; anotarBase("bodas", id, m.data); } if (e2.data) { store.eco[id] = e2.data.data; anotarBase("bodas_economico", id, e2.data); }
+      if (store.main[id]) store.bodas[id] = componer(id); await cargarPapelera(); toast("Boda recuperada"); break; }
+    case "ex-add": if (puede("ajustes")) { if (!Array.isArray(A.extrasCat)) A.extrasCat = clone(EXTRAS_DEF); A.extrasCat.push({ c: "", d: "", precio: 0, stock: "", packs: [] }); guardarAjustes(); render(); setTimeout(() => { const n = document.getElementById("xc-" + (A.extrasCat.length - 1) + "-c"); n && n.focus(); }, 30); } break;
+    case "ex-del": if (puede("ajustes")) { const e = A.extrasCat[i]; if (e) confirmar(`¿Quitar el extra ${e.c || "sin sigla"}?`, "Deja de salir en la ficha, el formulario y el presupuesto. Las bodas que lo tenían marcado no pierden el dato.", "Quitar", () => { A.extrasCat.splice(i, 1); guardarAjustes(); render(); }); } break;
     case "reset-contrato": confirmar("¿Restaurar la plantilla original?", "Se sustituirá el texto actual de la plantilla del contrato.", "Restaurar", () => { A.contrato = CONTRATO_DEF; guardarAjustes(); }); break;
     case "exportar": descargar(`izone-crm-copia-${hoy()}.json`, "application/json", JSON.stringify({ app: "izone-crm", fecha: hoy(), ajustes: A, bodas: store.bodas }, null, 2)); break;
     case "importar": $("#importfile").click(); break;
