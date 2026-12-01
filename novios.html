@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0d0a0c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f4f6" media="(prefers-color-scheme: light)">
+<title>Vuestra boda · IZONE Events</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Outfit:wght@300;400;500;600;700&display=swap">
+<style>
+/* Portal de los novios: una sola página con cuatro bloques (horarios, canciones por momento, fiesta y detalles),
+   guardado automático y barra inferior fija con el estado y el botón «He terminado». Misma estética que el CRM. */
+:root{
+  --bg:#f7f4f6; --ink:#121012; --ink-2:#4b4249; --muted:#857a82;
+  --accent:#b9006b; --accent-ink:#fff; --accent-soft:rgba(185,0,107,.10);
+  --blob-1:rgba(214,51,141,.55); --blob-2:rgba(255,170,214,.75); --blob-3:rgba(190,170,255,.45);
+  --glass:rgba(255,255,255,.55); --glass-strong:rgba(255,255,255,.78); --glass-line:rgba(255,255,255,.85); --glass-hi:rgba(255,255,255,.95);
+  --line:rgba(40,10,30,.10); --field:rgba(255,255,255,.66); --shadow:rgba(80,10,50,.18);
+  --ok:#11795a; --ok-soft:rgba(17,121,90,.12); --warn:#a35a00; --warn-soft:rgba(214,130,0,.14); --bad:#c0262d; --bad-soft:rgba(192,38,45,.11);
+  --f-display:"Doto", ui-monospace, Menlo, monospace; --f-body:"Outfit", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0a0c; --ink:#f6eff4; --ink-2:#cdbfc8; --muted:#9a8c95; --accent:#ec4fa4; --accent-ink:#1a0711; --accent-soft:rgba(236,79,164,.16);
+  --blob-1:rgba(185,0,107,.50); --blob-2:rgba(120,20,80,.55); --blob-3:rgba(80,50,150,.40);
+  --glass:rgba(32,22,29,.55); --glass-strong:rgba(38,26,34,.84); --glass-line:rgba(255,255,255,.12); --glass-hi:rgba(255,255,255,.14);
+  --line:rgba(255,255,255,.10); --field:rgba(255,255,255,.06); --shadow:rgba(0,0,0,.55);
+  --ok:#4fd1a1; --ok-soft:rgba(79,209,161,.14); --warn:#f2b350; --warn-soft:rgba(242,179,80,.15); --bad:#ff7a80; --bad-soft:rgba(255,122,128,.14);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d0a0c; --ink:#f6eff4; --ink-2:#cdbfc8; --muted:#9a8c95; --accent:#ec4fa4; --accent-ink:#1a0711; --accent-soft:rgba(236,79,164,.16);
+  --blob-1:rgba(185,0,107,.50); --blob-2:rgba(120,20,80,.55); --blob-3:rgba(80,50,150,.40);
+  --glass:rgba(32,22,29,.55); --glass-strong:rgba(38,26,34,.84); --glass-line:rgba(255,255,255,.12); --glass-hi:rgba(255,255,255,.14);
+  --line:rgba(255,255,255,.10); --field:rgba(255,255,255,.06); --shadow:rgba(0,0,0,.55);
+  --ok:#4fd1a1; --ok-soft:rgba(79,209,161,.14); --warn:#f2b350; --warn-soft:rgba(242,179,80,.15); --bad:#ff7a80; --bad-soft:rgba(255,122,128,.14);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.blobs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blobs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.blobs i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:var(--blob-1);animation:drift 26s ease-in-out infinite alternate}
+.blobs i:nth-child(2){width:40vmax;height:40vmax;right:-14vmax;top:18vh;background:var(--blob-2);animation:drift 32s ease-in-out infinite alternate-reverse}
+.blobs i:nth-child(3){width:34vmax;height:34vmax;left:30vw;bottom:-18vmax;background:var(--blob-3);animation:drift 38s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.blobs i{animation:none}html{scroll-behavior:auto}}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-hi),0 18px 44px -20px var(--shadow);border-radius:24px}
+
+.wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 140px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:18px}
+.logo{display:inline-flex;flex-direction:column;align-items:flex-start;text-decoration:none;color:var(--ink)}
+.logo .mark{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacing:.02em;line-height:1}
+.logo .mark b{color:var(--accent);font-weight:900}
+.logo .sub{font-weight:300;font-size:19px;letter-spacing:.06em;line-height:1;margin-top:2px;align-self:flex-end}
+
+.hero{padding:26px 26px 24px;display:flex;flex-direction:column;gap:14px}
+.hero .eyebrow{font-size:12.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:500}
+.hero h1{font-size:clamp(30px,7vw,46px);line-height:1.05;font-weight:600}
+.hero h1 .amp{color:var(--accent);font-weight:300}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;padding:5px 12px;border-radius:999px;background:var(--glass-strong);border:1px solid var(--line);color:var(--ink)}
+.chip svg{width:15px;height:15px;color:var(--accent)}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.intro{margin:0;color:var(--ink-2);max-width:60ch}
+
+.steps{position:sticky;top:max(10px,env(safe-area-inset-top));z-index:20;display:flex;gap:6px;padding:6px;overflow-x:auto;scrollbar-width:none;border-radius:999px}
+.steps::-webkit-scrollbar{display:none}
+.steps a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border-radius:999px;text-decoration:none;color:var(--ink-2);font-weight:500;font-size:14.5px;white-space:nowrap}
+.steps a i{font-style:normal;font-family:var(--f-display);font-weight:900;font-size:15px;color:var(--accent)}
+.steps a[aria-current="true"]{background:var(--glass-strong);color:var(--ink);box-shadow:inset 0 1px 0 var(--glass-hi),0 6px 18px -10px var(--shadow)}
+
+.sec{padding:24px;display:flex;flex-direction:column;gap:16px}
+.sec-h{display:flex;align-items:baseline;gap:12px}
+.sec-h .n{font-family:var(--f-display);font-weight:900;font-size:34px;line-height:.9;color:var(--accent)}
+.sec-h h2{font-size:21px}
+.sec-h p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 16px}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f.wide{grid-column:1/-1}
+.f>span{font-size:13px;color:var(--ink-2);font-weight:500;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.f>span small{color:var(--muted);font-weight:400;font-size:12px}
+.f .from{font-size:11.5px;color:var(--accent);font-weight:500}
+input[type=text],input[type=url],input[type=time],textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 13px;min-height:46px;font-size:16px;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:90px;line-height:1.45}
+input[type=time]{font-variant-numeric:tabular-nums}
+input:hover,textarea:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input:disabled,textarea:disabled{opacity:.7;cursor:not-allowed}
+::placeholder{color:var(--muted);opacity:.85}
+
+.grp{font-size:12.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:500;margin:6px 0 -6px}
+.mom{padding:16px;border-radius:18px;background:var(--glass-strong);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.mom-h{display:flex;align-items:center;gap:10px}
+.mom-h h3{font-size:16.5px;flex:1;min-width:0}
+.mom-h .cnt{font-size:12.5px;color:var(--muted)}
+.mom-h input{font-weight:600}
+.mom .hint{margin:-4px 0 0;font-size:13.5px;color:var(--muted)}
+.song{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 40px;gap:8px;align-items:center}
+.song input{min-height:42px}
+.song.nota{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) 40px}
+@media (max-width:560px){.song,.song.nota{grid-template-columns:1fr 1fr 40px}.song.nota .nt{grid-column:1/3}.song.nota .x{grid-row:1;grid-column:3}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--glass-strong);padding:10px 18px;border-radius:999px;font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink);box-shadow:inset 0 1px 0 var(--glass-hi);min-height:44px}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.steps a:focus-visible,.x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn svg{width:17px;height:17px}
+.btn-primary{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--accent);color:var(--accent-ink);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 24px -10px var(--accent)}
+.btn-primary:hover{filter:brightness(1.07);border-color:transparent}
+.btn-sm{padding:7px 14px;font-size:14px;min-height:38px}
+.btn-ghost{background:transparent;box-shadow:none;border-style:dashed}
+.x{width:40px;height:40px;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.x:hover{color:var(--bad);border-color:var(--line)}
+.x svg{width:16px;height:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.add-mom{display:flex;gap:8px}
+.add-mom input{flex:1}
+
+.bar{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(820px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:999px}
+.bar .st{flex:1;min-width:0;font-size:14px;color:var(--ink-2);display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.bar .dot.busy{background:var(--warn);animation:pulse 1s ease-in-out infinite}
+.bar .dot.bad{background:var(--bad)}
+@keyframes pulse{50%{opacity:.35}}
+.banner{padding:14px 18px;border-radius:18px;font-size:14.5px;display:flex;gap:10px;align-items:flex-start}
+.banner.ok{background:var(--ok-soft);color:var(--ok)}
+.banner.warn{background:var(--warn-soft);color:var(--warn)}
+.banner svg{flex:none;width:20px;height:20px;margin-top:1px}
+.center{min-height:70vh;display:grid;place-items:center;text-align:center}
+.center .glass{padding:34px 28px;max-width:440px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:6px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,4,8,.42);display:grid;place-items:center;padding:16px}
+.modal .glass{background:var(--glass-strong);max-width:440px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px}
+.modal h2{font-size:20px}
+.modal p{margin:0;color:var(--ink-2)}
+.modal .row{justify-content:flex-end;margin-top:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:560px){.hero,.sec{padding:20px 16px}.bar{padding-left:14px}.bar .btn{padding:9px 14px}}
+</style>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="app" class="wrap"><div class="center"><div class="glass"><span class="logo"><span class="mark"><b>I</b>-ZONE</span><span class="sub">events</span></span><p class="muted" style="margin:0">Cargando vuestra boda…</p></div></div></div>
+<script>
+"use strict";
+/* Conexión con el CRM (Supabase). La clave es la pública («anon»): sin el enlace privado de cada boda no se puede leer ni guardar nada. */
+const SUPA_URL = "https://ujqbqiggdcqdsxtqxaox.supabase.co";
+const SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVqcWJxaWdnZGNxZHN4dHF4YW94Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5MjE5NDEsImV4cCI6MjExMDQ5Nzk0MX0.31tYnc6srkK1RA6Hmiasx2IDJ3qaqkprCDqZ7lcQbNw";
+
+const TOKEN = (location.hash.replace(/^#/, "").replace(/^t=/, "") || new URLSearchParams(location.search).get("t") || "").trim();
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const ICON = {
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+};
+
+/* Momentos de la boda. «ficha» = dónde cae la primera canción en la ficha del DJ. */
+const MOMENTOS = [
+  { m: "Entrada del novio", g: "Ceremonia", uno: true, cer: true, hint: "La que suena mientras entra el novio." },
+  { m: "Entrada de la novia", g: "Ceremonia", uno: true, cer: true, hint: "El momento más esperado: elegidla con calma." },
+  { m: "Firma", g: "Ceremonia", cer: true, hint: "Una o varias canciones de fondo mientras firmáis." },
+  { m: "Salida de los novios", g: "Ceremonia", uno: true, cer: true, hint: "Ya casados: ¡a celebrarlo!" },
+  { m: "Entrada al cóctel", g: "Cóctel", uno: true, hint: "Con la que llegáis al cóctel." },
+  { m: "Entrada al banquete", g: "Banquete", uno: true, hint: "Con la que entráis al salón." },
+  { m: "Tarta", g: "Banquete", uno: true },
+  { m: "Regalos y ramo", g: "Banquete", hint: "Si vais a entregar regalos o el ramo, una canción para cada uno." },
+  { m: "Primer baile", g: "Fiesta", uno: true, hint: "La que abre la pista de baile." },
+  { m: "Última canción", g: "Fiesta", uno: true, hint: "Para cerrar la noche por todo lo alto." }
+];
+
+let B = null, D = null, E = { editable: false, hasta: null, actualizado: null, enviado: null };
+let estado = { txt: "", cls: "" }, saveT = null, guardando = false, pendiente = false;
+
+async function rpc(fn, body) {
+  const r = await fetch(`${SUPA_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && (j.message || j.hint)) || "No se pudo conectar");
+  return j;
+}
+
+const fLarga = f => { if (!f) return ""; const d = new Date(f + "T12:00:00"); return isNaN(d) ? f : d.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); };
+const fCorta = f => { if (!f) return ""; const d = new Date(String(f).slice(0, 10) + "T12:00:00"); return isNaN(d) ? f : d.toLocaleDateString("es-ES", { day: "numeric", month: "long" }); };
+const hora = iso => new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+const fechaHora = iso => new Date(iso).toLocaleString("es-ES", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+const diasHasta = f => f ? Math.round((new Date(f + "T12:00:00") - new Date(new Date().toDateString() + " 12:00")) / 864e5) : null;
+
+function vacio() {
+  return { v: 1, timing: { ceremonia: "", coctel: "", comida: "", barra: "", finBarra: "", recena: "", autobus: "", happy: "" }, ambiente: { coctel: "", comida: "" }, playlist: "", momentos: [], imprescindibles: [], prohibidas: [], regalos: "", fuegoFrio: "", notas: "" };
+}
+/* Mezcla lo guardado con la estructura actual y, la primera vez, parte de lo que IZONE ya tiene en la ficha */
+function preparar(data, boda) {
+  const d = Object.assign(vacio(), data || {});
+  d.timing = Object.assign(vacio().timing, d.timing || {}); d.ambiente = Object.assign(vacio().ambiente, d.ambiente || {});
+  for (const k of ["momentos", "imprescindibles", "prohibidas"]) if (!Array.isArray(d[k])) d[k] = [];
+  const fi = boda.ficha || {}, primera = !data || !Object.keys(data).length;
+  if (primera) {
+    const m = { ceremonia: "ceremonia", coctel: "coctel", comida: "cena", barra: "barra", finBarra: "finBarra", recena: "recena", autobus: "autobus" };
+    for (const [k, f] of Object.entries(m)) if (fi[f]) d.timing[k] = fi[f];
+    if (fi.playlist) d.playlist = fi.playlist;
+  }
+  const x = boda.extras || {}, conExtras = Object.values(x).some(Boolean), cer = !conExtras || !!x.CC;
+  const ya = new Set(d.momentos.map(m => m.momento));
+  const base = MOMENTOS.filter(m => (cer || !m.cer) && !ya.has(m.m)).map(m => ({ id: uid(), momento: m.m, canciones: [] }));
+  // los momentos de siempre en su orden; los que añadieron los novios, al final
+  const orden = MOMENTOS.map(m => m.m);
+  d.momentos = [...d.momentos, ...base].sort((a, b) => { const ia = orden.indexOf(a.momento), ib = orden.indexOf(b.momento); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  d.momentos.forEach(m => { if (!m.id) m.id = uid(); if (!Array.isArray(m.canciones)) m.canciones = []; });
+  return d;
+}
+
+async function iniciar() {
+  if (!TOKEN || TOKEN.length < 40) return pantallaError("Este enlace no está completo. Ábrelo tal como os lo envió IZONE Events.");
+  try {
+    const r = await rpc("portal_leer", { t: TOKEN });
+    if (!r || !r.ok) return pantallaError((r && r.motivo) || "Enlace no válido");
+    B = r.boda || {}; E = { editable: !!r.editable, hasta: r.hasta, actualizado: r.actualizado, enviado: r.enviado };
+    D = preparar(r.data, B);
+    document.title = `${[B.n1, B.n2].filter(Boolean).join(" y ") || "Vuestra boda"} · IZONE Events`;
+    if (E.actualizado) estado = { txt: `Guardado el ${fechaHora(E.actualizado)}`, cls: "" };
+    pintar();
+  } catch (e) { pantallaError("No hemos podido conectar. Revisa tu conexión a internet y vuelve a intentarlo.", true); }
+}
+function pantallaError(t, reintentar) {
+  $("#app").innerHTML = `<div class="center"><div class="glass"><span class="logo"><span class="mark"><b>I</b>-ZONE</span><span class="sub">events</span></span><h1 style="font-size:22px;margin-top:8px">No podemos abrir vuestra boda</h1><p class="muted" style="margin:0">${esc(t)}</p>${reintentar ? `<button class="btn btn-primary" type="button" onclick="location.reload()">Volver a intentarlo</button>` : `<p class="muted" style="margin:0;font-size:14px">Si creéis que es un error, escribid a <a href="mailto:info@izonevents.es">info@izonevents.es</a>.</p>`}</div></div>`;
+}
+
+/* ---------- pintado ---------- */
+const ro = () => E.editable ? "" : "disabled";
+const inp = (k, label, type = "text", { ph = "", wide = false, desde = "", hint = "" } = {}) => `<label class="f ${wide ? "wide" : ""}"><span>${label}${hint ? ` <small>${hint}</small>` : ""}</span><input type="${type}" data-k="${k}" value="${esc(get(k))}" placeholder="${esc(ph)}" ${ro()}>${desde && get(k) === desde ? `<span class="from">Dato que ya tenemos en IZONE</span>` : ""}</label>`;
+const area = (k, label, { ph = "", rows = 3, hint = "" } = {}) => `<label class="f wide"><span>${label}${hint ? ` <small>${hint}</small>` : ""}</span><textarea data-k="${k}" rows="${rows}" placeholder="${esc(ph)}" ${ro()}>${esc(get(k))}</textarea></label>`;
+const get = k => k.split(".").reduce((o, p) => o == null ? o : o[p], D) ?? "";
+const set = (k, v) => { const ps = k.split("."), last = ps.pop(); const o = ps.reduce((o, p) => o[p], D); o[last] = v; };
+
+function cancionesHTML(lista, path, { nota = false, phT = "Canción", phA = "Artista" } = {}) {
+  return lista.map((c, i) => `<div class="song ${nota ? "nota" : ""}">
+      <input type="text" data-k="${path}.${i}.titulo" value="${esc(c.titulo)}" placeholder="${phT}" aria-label="Canción" ${ro()}>
+      <input type="text" data-k="${path}.${i}.artista" value="${esc(c.artista)}" placeholder="${phA}" aria-label="Artista" ${ro()}>
+      ${nota ? `<input class="nt" type="text" data-k="${path}.${i}.nota" value="${esc(c.nota)}" placeholder="Nota (versión, minuto…)" aria-label="Nota" ${ro()}>` : ""}
+      ${E.editable ? `<button class="x" type="button" data-act="quitar" data-path="${path}" data-i="${i}" aria-label="Quitar canción">${ICON.x}</button>` : "<span></span>"}</div>`).join("");
+}
+function momentosHTML() {
+  let g = "";
+  return D.momentos.map((m, mi) => {
+    const def = MOMENTOS.find(x => x.m === m.momento), grupo = def ? def.g : "Otros momentos";
+    const cab = grupo !== g ? `<div class="grp">${esc(grupo)}</div>` : ""; g = grupo;
+    const n = m.canciones.filter(c => (c.titulo || "").trim()).length;
+    return `${cab}<div class="mom" id="mom-${m.id}">
+      <div class="mom-h">${def ? `<h3>${esc(m.momento)}</h3>` : `<input type="text" data-k="momentos.${mi}.momento" value="${esc(m.momento)}" aria-label="Nombre del momento" ${ro()}>`}
+        <span class="cnt">${n ? `${n} ${n === 1 ? "canción" : "canciones"}` : ""}</span>
+        ${!def && E.editable ? `<button class="x" type="button" data-act="quitar-mom" data-i="${mi}" aria-label="Quitar momento">${ICON.x}</button>` : ""}</div>
+      ${def && def.hint ? `<p class="hint">${esc(def.hint)}</p>` : ""}
+      ${cancionesHTML(m.canciones, `momentos.${mi}.canciones`, { nota: true })}
+      ${E.editable && !(def && def.uno && m.canciones.length >= 1) ? `<div><button class="btn btn-sm btn-ghost" type="button" data-act="add" data-path="momentos.${mi}.canciones">${ICON.plus}Añadir canción</button></div>`
+        : E.editable && def && def.uno ? `<div><button class="btn btn-sm btn-ghost" type="button" data-act="add" data-path="momentos.${mi}.canciones" style="opacity:.75">${ICON.plus}Otra opción</button></div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function pintar() {
+  const nombres = [B.n1, B.n2].filter(Boolean), dh = diasHasta(E.hasta), x = B.extras || {};
+  const conExtras = Object.values(x).some(Boolean), comida = x.CO && x.CE ? "Comida y cena" : x.CO ? "Comida" : x.CE ? "Cena" : "Comida / cena";
+  const happy = !!B.happy, ff = Number(B.fuegoFrio) || 0;
+  $("#app").innerHTML = `
+  <header class="hero glass">
+    <span class="logo" aria-label="IZONE Events"><span class="mark"><b>I</b>-ZONE</span><span class="sub">events</span></span>
+    <div><div class="eyebrow">Vuestra boda</div><h1>${nombres.length ? nombres.map(esc).join(' <span class="amp">&amp;</span> ') : "Vuestra boda"}</h1></div>
+    <div class="meta">${B.fecha ? `<span class="chip">${ICON.cal}${esc(fLarga(B.fecha))}</span>` : ""}${B.lugar ? `<span class="chip">${ICON.pin}${esc(B.lugar)}${B.localidad ? ", " + esc(B.localidad) : ""}</span>` : ""}
+      ${E.editable && E.hasta ? `<span class="chip ${dh != null && dh <= 7 ? "warn" : ""}">${ICON.clock}Cambios hasta el ${esc(fCorta(E.hasta))}${dh != null && dh <= 14 ? ` · ${dh === 0 ? "hoy es el último día" : dh === 1 ? "queda 1 día" : `quedan ${dh} días`}` : ""}</span>` : ""}
+      ${E.enviado ? `<span class="chip ok">${ICON.check}Enviado a IZONE</span>` : ""}</div>
+    <p class="intro">Aquí preparáis con nosotros la música y los horarios del gran día. Se guarda solo mientras escribís, así que podéis rellenarlo poco a poco y volver cuando queráis con este mismo enlace. Lo que pongáis le llega directamente a vuestro DJ.</p>
+  </header>
+  ${!E.editable ? `<div class="banner warn">${ICON.lock}<div><b>El plazo para hacer cambios ya terminó${E.hasta ? ` (${esc(fCorta(E.hasta))})` : ""}.</b> Podéis ver lo que enviasteis. Si necesitáis cambiar algo, escribid a <a href="mailto:info@izonevents.es">info@izonevents.es</a>.</div></div>` : ""}
+
+  <nav class="steps glass" aria-label="Apartados"><a href="#horarios" aria-current="true"><i>1</i>Horarios</a><a href="#canciones"><i>2</i>Canciones</a><a href="#fiesta"><i>3</i>Fiesta</a><a href="#detalles"><i>4</i>Detalles</a></nav>
+
+  <section class="sec glass" id="horarios">
+    <div class="sec-h"><span class="n">1</span><div><h2>Horarios del día</h2><p>Lo que sepáis por ahora. Si algo no está decidido, dejadlo en blanco.</p></div></div>
+    <div class="fields">
+      ${!conExtras || x.CC ? inp("timing.ceremonia", "Ceremonia", "time", { desde: (B.ficha || {}).ceremonia }) : ""}
+      ${!conExtras || x.CK ? inp("timing.coctel", "Cóctel", "time", { desde: (B.ficha || {}).coctel }) : ""}
+      ${inp("timing.comida", esc(comida), "time", { desde: (B.ficha || {}).cena })}
+      ${inp("timing.barra", "Barra libre: inicio", "time", { desde: (B.ficha || {}).barra })}
+      ${inp("timing.finBarra", "Barra libre: fin", "time", { desde: (B.ficha || {}).finBarra })}
+      ${happy ? inp("timing.happy", esc(B.happy), "time", { hint: "hora aproximada" }) : ""}
+      ${inp("timing.recena", "Recena", "time", { hint: "si hay" })}
+      ${inp("timing.autobus", "Primer autobús", "time", { hint: "si hay" })}
+    </div>
+    <div class="fields">
+      ${!conExtras || x.CK ? inp("ambiente.coctel", "Música para el cóctel", "text", { ph: "Acústico, jazz, pop tranquilo…", wide: true }) : ""}
+      ${inp("ambiente.comida", `Música durante ${comida.toLowerCase().replace(" / ", " o ")}`, "text", { ph: "Bossa nova, clásicos en español…", wide: true })}
+    </div>
+  </section>
+
+  <section class="sec glass" id="canciones">
+    <div class="sec-h"><span class="n">2</span><div><h2>Canciones por momento</h2><p>Poned el título y el artista. Si queréis una versión concreta o que empiece en un minuto, indicadlo en la nota.</p></div></div>
+    <div id="momentos" style="display:flex;flex-direction:column;gap:12px">${momentosHTML()}</div>
+    ${E.editable ? `<div class="add-mom"><input type="text" id="nuevo-mom" placeholder="¿Otro momento? Ej.: Baile con los padres, vídeo, sorpresa…" aria-label="Nombre del nuevo momento"><button class="btn btn-sm" type="button" data-act="add-mom">${ICON.plus}Añadir</button></div>` : ""}
+  </section>
+
+  <section class="sec glass" id="fiesta">
+    <div class="sec-h"><span class="n">3</span><div><h2>La fiesta</h2><p>Las que no pueden faltar en la barra libre y las que preferís que no suenen.</p></div></div>
+    ${inp("playlist", "Vuestra playlist", "url", { ph: "https://open.spotify.com/playlist/…", wide: true, hint: "Spotify, Apple Music, YouTube… (opcional)" })}
+    <div><h3 style="font-size:16px;margin-bottom:10px">Imprescindibles</h3><div class="stack" style="display:flex;flex-direction:column;gap:8px" id="l-imp">${cancionesHTML(D.imprescindibles, "imprescindibles")}</div>
+      ${E.editable ? `<div style="margin-top:10px"><button class="btn btn-sm btn-ghost" type="button" data-act="add" data-path="imprescindibles">${ICON.plus}Añadir imprescindible</button></div>` : ""}</div>
+    <div><h3 style="font-size:16px;margin-bottom:10px">Que no suenen</h3><div style="display:flex;flex-direction:column;gap:8px" id="l-pro">${cancionesHTML(D.prohibidas, "prohibidas", { phA: "Artista (o estilo entero)" })}</div>
+      ${E.editable ? `<div style="margin-top:10px"><button class="btn btn-sm btn-ghost" type="button" data-act="add" data-path="prohibidas">${ICON.plus}Añadir</button></div>` : ""}</div>
+  </section>
+
+  <section class="sec glass" id="detalles">
+    <div class="sec-h"><span class="n">4</span><div><h2>Otros detalles</h2><p>Todo lo que vuestro DJ deba saber.</p></div></div>
+    <div class="fields">
+      ${area("regalos", "Regalos y entregas", { ph: "Ramo para la abuela María, después del segundo plato\nDetalle para los padrinos", hint: "uno por línea: a quién y en qué momento" })}
+      ${ff ? area("fuegoFrio", `Fuego frío`, { ph: "Primer baile\nEntrada al banquete", rows: 2, hint: `${ff} ${ff === 1 ? "tirada" : "tiradas"}: ¿en qué momentos?` }) : ""}
+      ${area("notas", "Notas para el DJ", { ph: "Sorpresas, discursos, invitados que van a cantar, sustos que evitar…", rows: 4 })}
+    </div>
+  </section>
+  <p class="foot">IZONE Events · <a href="mailto:info@izonevents.es">info@izonevents.es</a></p>
+
+  <div class="bar glass" role="status" aria-live="polite"><span class="st"><span class="dot ${estado.cls}" id="dot"></span><span id="st-txt">${esc(estado.txt || (E.editable ? "Los cambios se guardan solos" : "Solo lectura"))}</span></span>
+    ${E.editable ? `<button class="btn btn-primary" type="button" data-act="terminar">${ICON.check}${E.enviado ? "Volver a enviar" : "He terminado"}</button>` : ""}</div>
+  <div id="modal"></div>`;
+  observarPasos();
+}
+function repintarLista(path) {
+  if (path.startsWith("momentos")) $("#momentos").innerHTML = momentosHTML();
+  else if (path === "imprescindibles") $("#l-imp").innerHTML = cancionesHTML(D.imprescindibles, "imprescindibles");
+  else if (path === "prohibidas") $("#l-pro").innerHTML = cancionesHTML(D.prohibidas, "prohibidas", { phA: "Artista (o estilo entero)" });
+}
+function ponerEstado(txt, cls = "") { estado = { txt, cls }; const t = $("#st-txt"), d = $("#dot"); if (t) t.textContent = txt; if (d) d.className = "dot " + cls; }
+
+/* ---------- guardado automático ---------- */
+function limpio() {
+  const c = JSON.parse(JSON.stringify(D)), ok = s => !!String(s.titulo || "").trim() || !!String(s.artista || "").trim();
+  c.momentos = c.momentos.map(m => ({ momento: String(m.momento || "").trim(), canciones: m.canciones.filter(ok) })).filter(m => m.momento);
+  c.imprescindibles = c.imprescindibles.filter(ok); c.prohibidas = c.prohibidas.filter(ok);
+  return c;
+}
+function programar() { if (!E.editable) return; ponerEstado("Cambios sin guardar…", "busy"); clearTimeout(saveT); saveT = setTimeout(guardar, 1200); }
+async function guardar(enviar = false) {
+  clearTimeout(saveT);
+  if (guardando) { pendiente = true; return false; }
+  guardando = true; ponerEstado("Guardando…", "busy");
+  try {
+    const r = await rpc("portal_guardar", { t: TOKEN, datos: limpio(), enviar });
+    E.actualizado = r.actualizado; if (r.enviado) E.enviado = r.enviado;
+    ponerEstado(`Guardado a las ${hora(r.actualizado)}`);
+    return true;
+  } catch (e) {
+    ponerEstado("No se ha podido guardar: " + e.message + ". Lo intentamos de nuevo…", "bad");
+    clearTimeout(saveT); saveT = setTimeout(guardar, 8000);
+    return false;
+  } finally {
+    guardando = false;
+    if (pendiente) { pendiente = false; guardar(); }
+  }
+}
+window.addEventListener("beforeunload", e => { if (saveT && E.editable && estado.cls === "busy") { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- eventos ---------- */
+document.addEventListener("input", e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k || !D) return;
+  set(k, e.target.value);
+  if (/\.titulo$/.test(k) && k.startsWith("momentos")) { const mi = +k.split(".")[1], m = D.momentos[mi], n = m.canciones.filter(c => (c.titulo || "").trim()).length, el = document.querySelector(`#mom-${m.id} .cnt`); if (el) el.textContent = n ? `${n} ${n === 1 ? "canción" : "canciones"}` : ""; }
+  programar();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "nuevo-mom") { e.preventDefault(); $('[data-act="add-mom"]').click(); }
+  if (e.key === "Escape" && $("#modal") && $("#modal").innerHTML) $("#modal").innerHTML = "";
+});
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el || !D) return;
+  const act = el.dataset.act;
+  if (act === "add") {
+    const path = el.dataset.path, lista = get(path); lista.push({ titulo: "", artista: "", nota: "" }); repintarLista(path);
+    const ins = document.querySelectorAll(`[data-k^="${path}.${lista.length - 1}.titulo"]`); if (ins[0]) ins[0].focus();
+  } else if (act === "quitar") {
+    const path = el.dataset.path; get(path).splice(+el.dataset.i, 1); repintarLista(path); programar();
+  } else if (act === "add-mom") {
+    const n = $("#nuevo-mom"), v = n.value.trim(); if (!v) { n.focus(); return; }
+    const m = { id: uid(), momento: v, canciones: [{ titulo: "", artista: "", nota: "" }] }; D.momentos.push(m); n.value = ""; repintarLista("momentos"); programar();
+    const box = $("#mom-" + m.id); if (box) { box.scrollIntoView({ block: "center" }); const i = box.querySelector('[data-k$=".titulo"]'); i && i.focus({ preventScroll: true }); }
+  } else if (act === "quitar-mom") {
+    D.momentos.splice(+el.dataset.i, 1); repintarLista("momentos"); programar();
+  } else if (act === "terminar") {
+    const c = limpio(), n = c.momentos.reduce((s, m) => s + m.canciones.length, 0) + c.imprescindibles.length, horas = Object.values(c.timing).filter(Boolean).length;
+    $("#modal").innerHTML = `<div class="modal" data-act="cerrar-bg"><div class="glass" role="dialog" aria-modal="true" aria-labelledby="m-t"><h2 id="m-t">¿Enviamos esto a IZONE?</h2>
+      <p>Habéis puesto <b>${n} ${n === 1 ? "canción" : "canciones"}</b> y <b>${horas} ${horas === 1 ? "horario" : "horarios"}</b>. Avisaremos a vuestro DJ de que ya está listo.</p>
+      ${E.hasta ? `<p class="muted" style="font-size:14px">Podréis seguir haciendo cambios hasta el ${esc(fCorta(E.hasta))}.</p>` : ""}
+      <div class="row"><button class="btn" type="button" data-act="cerrar">Seguir editando</button><button class="btn btn-primary" type="button" data-act="enviar" id="btn-enviar">${ICON.check}Enviar</button></div></div></div>`;
+    setTimeout(() => { const b = $("#btn-enviar"); b && b.focus(); }, 0);
+  } else if (act === "cerrar" || (act === "cerrar-bg" && e.target === el)) {
+    $("#modal").innerHTML = "";
+  } else if (act === "enviar") {
+    el.disabled = true; el.textContent = "Enviando…";
+    const ok = await guardar(true);
+    $("#modal").innerHTML = ok ? `<div class="modal" data-act="cerrar-bg"><div class="glass" role="dialog" aria-modal="true"><h2>¡Recibido! 🎉</h2><p>Vuestro DJ ya tiene la música y los horarios. Si cambiáis algo, volved a este enlace: se actualiza solo.</p><div class="row"><button class="btn btn-primary" type="button" data-act="cerrar">Perfecto</button></div></div></div>` : "";
+    if (ok) { const chipOk = document.querySelector(".chip.ok"); if (!chipOk) document.querySelector(".meta").insertAdjacentHTML("beforeend", `<span class="chip ok">${ICON.check}Enviado a IZONE</span>`); const bt = document.querySelector('[data-act="terminar"]'); if (bt) bt.innerHTML = ICON.check + "Volver a enviar"; }
+  }
+});
+/* resalta en la barra de apartados el que se está viendo */
+function observarPasos() {
+  if (!("IntersectionObserver" in window)) return;
+  const links = [...document.querySelectorAll(".steps a")];
+  const io = new IntersectionObserver(es => { for (const en of es) if (en.isIntersecting) links.forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + en.target.id ? "true" : "false")); }, { rootMargin: "-40% 0px -55% 0px" });
+  ["horarios", "canciones", "fiesta", "detalles"].forEach(id => { const s = document.getElementById(id); s && io.observe(s); });
+  links.forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); const s = document.getElementById(a.getAttribute("href").slice(1)); s && s.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }));
+}
+iniciar();
+</script>
+</body>
+</html>

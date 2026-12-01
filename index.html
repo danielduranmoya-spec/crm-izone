@@ -778,6 +778,7 @@ async function cargarDatos() {
   A = a.data && a.data.data ? merge(clone(AJUSTES_DEF), a.data.data) : clone(AJUSTES_DEF);
   store.bodas = {}; for (const id in store.main) store.bodas[id] = componer(id);
   await cargarLlamadas();
+  await cargarPortal();
   store.cargado = true; store.error = "";
   escucharCambios();
 }
@@ -793,6 +794,7 @@ function escucharCambios() {
     .on("postgres_changes", { event: "*", schema: "public", table: "roles" }, seg)
     .on("postgres_changes", { event: "*", schema: "public", table: "llamadas" }, p => { const id = (p.new && p.new.id) || (p.old && p.old.id); if (!id || llTimers[id]) return; if (p.eventType === "DELETE") delete store.llamadas[id]; else store.llamadas[id] = merge(llamadaVacia(), p.new.data); render(); })
     .on("postgres_changes", { event: "*", schema: "public", table: "reuniones" }, () => { if (esAdmin()) cargarReuniones(); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "bodas_portal" }, p => { const id = (p.new && p.new.boda_id) || (p.old && p.old.boda_id); if (!id) return; if (p.eventType === "DELETE") delete portal.filas[id]; else portal.filas[id] = p.new; if (ui.bodaId === id) render(); })
     .subscribe();
 }
 function cambio(tipo, p) {
@@ -1771,6 +1773,7 @@ function tabFicha(b) {
         <div class="ficha-prog" role="progressbar" aria-valuenow="${progreso}" aria-valuemin="0" aria-valuemax="100" aria-label="Ficha completada"><i style="width:${progreso}%"></i></div><span class="muted" style="font-size:12.5px">Reunión con el DJ: ${progreso}% completado${F.importado ? ` · importado de «${esc(F.importado)}»` : ""}</span></div>
       <div class="row" style="gap:8px"><button class="btn btn-sm" type="button" data-act="ficha-importar">Importar formulario PDF</button><button class="btn btn-sm" type="button" data-act="ficha-form">Imprimir formulario</button><button class="btn btn-sm btn-primary" type="button" data-act="ficha-timing">Generar timing</button></div></section>
 
+    ${panelPortal(b)}
     <section class="panel glass"><h2 class="sec-h">Datos de oficina${ro ? `<span class="chip line">Solo lectura</span>` : ""}</h2>
       ${ro ? `<p class="muted" style="font-size:13.5px;margin:-6px 0 12px">Los rellena administración o coordinación. Si falta algo, avísales.</p>` : ""}
       <div class="fields">${fIn("ficha.reunion1", "Fecha 1.ª reunión", "text", 'placeholder="dd/mm/aa hh:mm"', ro)}${fIn("ficha.reunion2", "Fecha 2.ª reunión", "text", 'placeholder="dd/mm/aa hh:mm"', ro)}</div>
@@ -1972,6 +1975,126 @@ function accionFicha(act) {
   if (act === "ficha-importar") { const f = $("#fichafile"); f.dataset.boda = b.id; f.click(); }
   return true;
 }
+/* ============ Portal de los novios ============ */
+/* Cada boda puede tener un enlace privado (novios.html#token) donde los novios, sin cuenta, rellenan horarios y canciones
+   por momento. Lo guardan en la tabla bodas_portal (no en la boda, para no pisarse con el equipo) y aquí se ve y se pasa a la ficha. */
+const portal = { filas: {}, listo: false, falta: false };
+async function cargarPortal() {
+  try {
+    const { data, error } = await sb.from("bodas_portal").select("boda_id,token,activo,hasta,data,creado,creado_por,actualizado,enviado,visto");
+    if (error) { portal.falta = /bodas_portal|does not exist|schema cache/i.test(error.message || ""); portal.filas = {}; }
+    else { portal.falta = false; portal.filas = {}; for (const r of data) portal.filas[r.boda_id] = r; }
+  } catch { portal.filas = {}; }
+  portal.listo = true;
+}
+const urlPortal = r => r && r.token ? new URL("novios.html", location.href.split("#")[0]).href + "#" + r.token : "";
+const pTxt = s => String(s || "").trim();
+const cancionTxt = c => [pTxt(c.titulo), pTxt(c.artista)].filter(Boolean).join(" · ");
+const normC = s => pTxt(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+/* Lo que el portal cambia en la ficha: [ruta en la boda, etiqueta, valor de los novios] */
+function portalCambios(b, P) {
+  const T = P.timing || {}, A2 = P.ambiente || {}, mom = n => ((P.momentos || []).find(m => m.momento === n) || { canciones: [] }).canciones.map(cancionTxt).filter(Boolean)[0] || "";
+  const lista = arr => (arr || []).map(c => cancionTxt(c) + (pTxt(c.nota) ? ` (${pTxt(c.nota)})` : "")).filter(Boolean);
+  const unir = (actual, nuevas) => { const ya = lineasDe(actual), set = new Set(ya.map(normC)); return [...ya, ...nuevas.filter(x => !set.has(normC(x)))].join("\n"); };
+  const out = [
+    ["ficha.ceremonia.hora", "Hora ceremonia", horaN(T.ceremonia), true],
+    ["ficha.coctel.hora", "Hora cóctel", horaN(T.coctel)],
+    ["ficha.cena.hora", "Hora comida / cena", horaN(T.comida)],
+    ["ficha.barra.hora", "Barra libre: inicio", horaN(T.barra)],
+    ["ficha.barra.fin", "Barra libre: fin", horaN(T.finBarra)],
+    ["ficha.happy.hora", "Hora happy moment", horaN(T.happy)],
+    ["ficha.otros.recena", "Recena", horaN(T.recena)],
+    ["ficha.otros.autobus", "Primer autobús", horaN(T.autobus)],
+    ["ficha.coctel.entrada", "Canción entrada cóctel", mom("Entrada al cóctel")],
+    ["ficha.coctel.ambiente", "Música ambiente cóctel", pTxt(A2.coctel)],
+    ["ficha.cena.entrada", "Canción entrada banquete", mom("Entrada al banquete")],
+    ["ficha.cena.ambiente", "Música ambiente comida / cena", pTxt(A2.comida)],
+    ["ficha.barra.inicioBaile", "Canción inicio baile", mom("Primer baile")],
+    ["ficha.cena.regalos", "Regalos", pTxt(P.regalos)],
+    ["ficha.fuegoFrio", "Momentos fuego frío", pTxt(P.fuegoFrio)],
+    ["playlist.url", "Playlist", pTxt(P.playlist)]
+  ];
+  const imp = lista(P.imprescindibles), pro = lista(P.prohibidas);
+  if (imp.length) out.push(["ficha.barra.imprescindibles", "Imprescindibles", unir(getPath(b, "ficha.barra.imprescindibles"), imp)]);
+  if (pro.length) out.push(["ficha.barra.prohibidas", "Que no suenen", unir(getPath(b, "ficha.barra.prohibidas"), pro)]);
+  if (pTxt(P.notas)) { // las notas de los novios van al final de «Otra información», sustituyendo las que se pasaron antes
+    const ac = pTxt(getPath(b, "ficha.otros.notas")), sin = ac.replace(/\n?Notas de los novios:[\s\S]*$/, "").trim();
+    if (!ac.includes(pTxt(P.notas))) out.push(["ficha.otros.notas", "Notas para el DJ", [sin, "Notas de los novios: " + pTxt(P.notas)].filter(Boolean).join("\n")]);
+  }
+  return out.filter(([path, , v, ofi]) => v && pTxt(getPath(b, path)) !== v && (!ofi || editaOficina()));
+}
+function portalCanciones(b, P) {
+  const ya = new Set(b.peticiones.map(p => normC(p.momento) + "|" + normC(p.titulo))), nuevas = [];
+  for (const m of P.momentos || []) for (const c of m.canciones || []) { const t = cancionTxt(c); if (t && !ya.has(normC(m.momento) + "|" + normC(t))) { nuevas.push({ titulo: t, por: "Novios (portal)", ok: false, momento: m.momento, nota: pTxt(c.nota) }); ya.add(normC(m.momento) + "|" + normC(t)); } }
+  return nuevas;
+}
+function panelPortal(b) {
+  if (!portal.listo) { setTimeout(() => cargarPortal().then(render), 0); return ""; }
+  if (portal.falta) return esAdmin() ? `<section class="panel glass"><h2 class="sec-h">Portal de los novios</h2><p class="muted" style="margin:0;font-size:13.5px">Falta aplicar en Supabase la migración 5 (migracion_5_portal_novios.sql) para poder crear enlaces para los novios.</p></section>` : "";
+  const r = portal.filas[b.id], ofi = editaOficina();
+  if (!r) return `<section class="panel glass row" style="justify-content:space-between;gap:12px"><div class="grow" style="min-width:220px"><strong>Portal de los novios</strong><p class="muted" style="margin:4px 0 0;font-size:13.5px">Un enlace privado para que los novios rellenen, sin cuenta, los horarios y sus canciones por momento. Lo que escriban aparece aquí y se pasa a la ficha con un botón.</p></div>
+    ${ofi ? `<button class="btn btn-sm btn-primary" type="button" data-act="portal-crear">Crear enlace para los novios</button>` : `<span class="muted" style="font-size:13px">Lo crea administración o coordinación.</span>`}</section>`;
+  const url = urlPortal(r), P = r.data || {}, T = P.timing || {};
+  const nCan = (P.momentos || []).reduce((s, m) => s + (m.canciones || []).length, 0), nImp = (P.imprescindibles || []).length, nPro = (P.prohibidas || []).length;
+  const caducado = r.hasta && r.hasta < hoy();
+  const estadoChip = !r.activo ? `<span class="chip bad">Desactivado</span>` : r.enviado ? `<span class="chip ok">Enviado por los novios · ${esc(fh(r.enviado))}</span>` : r.actualizado ? `<span class="chip warn">Rellenando · ${esc(fh(r.actualizado))}</span>` : r.visto ? `<span class="chip line">Abierto, sin cambios</span>` : `<span class="chip line">Aún no lo han abierto</span>`;
+  const cambios = r.actualizado ? portalCambios(b, P) : [], nuevas = r.actualizado ? portalCanciones(b, P) : [];
+  const tel = String(b.novios.n1.tel || b.novios.n2.tel || "").replace(/\D/g, ""), wa = tel ? (tel.length === 9 ? "34" + tel : tel) : "";
+  const saludo = [b.novios.n1.nombre, b.novios.n2.nombre].map(s => pTxt(s).split(" ")[0]).filter(Boolean).join(" y ");
+  const msg = `¡Hola${saludo ? " " + saludo : ""}! Os dejamos vuestro enlace privado de IZONE Events para preparar la música y los horarios de la boda: ${url}${r.hasta ? `\nPodéis hacer cambios hasta el ${fCorta(r.hasta)}.` : ""}\nSe guarda solo, así que podéis ir rellenándolo poco a poco. ¡Gracias!`;
+  const emails = [b.novios.n1.email, b.novios.n2.email].map(pTxt).filter(Boolean).join(",");
+  const horas = [["Ceremonia", T.ceremonia], ["Cóctel", T.coctel], ["Comida / cena", T.comida], ["Barra libre", [T.barra, T.finBarra].filter(Boolean).join(" – ")], ["Happy", T.happy], ["Recena", T.recena], ["Autobús", T.autobus]].filter(([, v]) => v);
+  return `<section class="panel glass"><h2 class="sec-h">Portal de los novios ${estadoChip}<span class="spacer"></span>${r.actualizado ? `<span class="muted" style="font-size:13px;font-weight:400">${nCan} canciones por momento · ${nImp} imprescindibles${nPro ? ` · ${nPro} vetadas` : ""}</span>` : ""}</h2>
+    <div class="fields"><label class="f wide"><span>Enlace privado de los novios</span><input type="text" readonly value="${esc(url)}" id="portal-url" onclick="this.select()" ${r.activo ? "" : "disabled"}></label>
+      ${ofi ? `<label class="f"><span>Pueden hacer cambios hasta</span><input type="date" id="portal-hasta" value="${esc(r.hasta || "")}"></label>` : r.hasta ? `<p class="muted" style="font-size:13.5px;align-self:end;margin:0 0 10px">Cambios hasta el ${esc(fCorta(r.hasta))}${caducado ? " (plazo cerrado)" : ""}</p>` : ""}</div>
+    <div class="row" style="margin-top:10px;gap:8px">${r.activo ? `<button class="btn btn-sm btn-primary" type="button" data-act="copiar" data-txt="${esc(url)}">Copiar enlace</button>
+      ${wa ? `<a class="btn btn-sm" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ICON.ext}Enviar por WhatsApp</a>` : ""}
+      <a class="btn btn-sm" href="mailto:${esc(emails)}?subject=${encodeURIComponent("Música y horarios de vuestra boda · IZONE Events")}&body=${encodeURIComponent(msg)}">Enviar por correo</a>
+      <button class="btn btn-sm btn-ghost" type="button" data-act="copiar" data-txt="${esc(msg)}">Copiar mensaje</button>
+      <a class="btn btn-sm btn-ghost" href="${esc(url)}" target="_blank" rel="noopener">${ICON.ext}Ver como los novios</a>` : ""}
+      ${ofi ? `<span class="spacer" style="flex:1"></span>${r.activo ? `<button class="btn btn-sm btn-ghost" type="button" data-act="portal-renovar">Cambiar enlace</button><button class="btn btn-sm btn-ghost btn-danger" type="button" data-act="portal-desactivar">Desactivar</button>` : `<button class="btn btn-sm" type="button" data-act="portal-activar">Volver a activar</button>`}` : ""}</div>
+    ${caducado && ofi ? `<p class="muted" style="font-size:13px;margin:10px 0 0">El plazo terminó: los novios ven lo que enviaron pero ya no pueden cambiarlo. Cambia la fecha si quieres darles más tiempo.</p>` : ""}
+    ${r.actualizado ? `<h3 class="ll-h">Lo que han rellenado</h3>
+      ${horas.length ? `<div class="ficha-lugar">${horas.map(([l, v]) => `<div><div class="eyebrow">${esc(l)}</div><b>${esc(v)}</b></div>`).join("")}</div>` : ""}
+      ${(P.momentos || []).filter(m => (m.canciones || []).length).length ? `<div class="tbl-wrap"><table><thead><tr><th>Momento</th><th>Canciones</th></tr></thead><tbody>${(P.momentos || []).filter(m => (m.canciones || []).length).map(m => `<tr><td style="white-space:nowrap"><b>${esc(m.momento)}</b></td><td>${m.canciones.map(c => esc(cancionTxt(c)) + (pTxt(c.nota) ? ` <span class="muted">(${esc(c.nota)})</span>` : "")).join("<br>")}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${nImp ? `<p style="font-size:14px;margin:10px 0 0"><b>Imprescindibles:</b> ${(P.imprescindibles || []).map(c => esc(cancionTxt(c))).join(" · ")}</p>` : ""}
+      ${nPro ? `<p style="font-size:14px;margin:6px 0 0;color:var(--bad)"><b>Que no suenen:</b> ${(P.prohibidas || []).map(c => esc(cancionTxt(c))).join(" · ")}</p>` : ""}
+      ${pTxt(P.playlist) ? `<p style="font-size:14px;margin:6px 0 0"><b>Playlist:</b> <a href="${esc(/^https?:\/\//i.test(P.playlist) ? P.playlist : "")}" target="_blank" rel="noopener">${esc(P.playlist)}</a></p>` : ""}
+      ${pTxt(P.regalos) ? `<p style="font-size:14px;margin:6px 0 0;white-space:pre-wrap"><b>Regalos:</b> ${esc(P.regalos)}</p>` : ""}
+      ${pTxt(P.fuegoFrio) ? `<p style="font-size:14px;margin:6px 0 0;white-space:pre-wrap"><b>Fuego frío:</b> ${esc(P.fuegoFrio)}</p>` : ""}
+      ${pTxt(P.notas) ? `<p style="font-size:14px;margin:6px 0 0;white-space:pre-wrap"><b>Notas:</b> ${esc(P.notas)}</p>` : ""}
+      ${cambios.length || nuevas.length ? `<div class="disp-resumen" style="margin-top:14px"><b>Pendiente de pasar a la ficha:</b> ${[cambios.length ? `${cambios.length} ${cambios.length === 1 ? "dato" : "datos"} (${esc(cambios.map(c => c[1]).join(", "))})` : "", nuevas.length ? `${nuevas.length} ${nuevas.length === 1 ? "canción nueva" : "canciones nuevas"} en «Canciones por momento»` : ""].filter(Boolean).join(" y ")}.
+        <div class="row" style="margin-top:10px"><button class="btn btn-sm btn-primary" type="button" data-act="portal-pasar">Pasar a la ficha</button><span class="muted" style="font-size:12.5px">Los horarios y canciones clave de los novios sustituyen a los de la ficha; las listas se suman sin repetir.</span></div></div>`
+        : `<p class="muted" style="font-size:13px;margin:12px 0 0">✓ Todo lo de los novios ya está en la ficha.</p>`}` : ""}
+  </section>`;
+}
+async function portalGestionar(accion, limite = null) {
+  const b = bodaActual(); if (!b) return;
+  const { data, error } = await sb.rpc("portal_gestionar", { boda: b.id, accion, limite });
+  if (error) { toast("No se pudo: " + errTxt(error)); return; }
+  if (data) portal.filas[b.id] = data;
+  render();
+  return data;
+}
+async function accionPortal(act, el) {
+  if (!act.startsWith("portal-")) return false;
+  const b = bodaActual(); if (!b) return true;
+  if (act === "portal-crear") { const lim = b.fecha && dias(b.fecha) > 15 ? addDays(b.fecha, -15) : null; if (await portalGestionar("crear", lim)) toast(lim ? `Enlace creado. Podrán hacer cambios hasta el ${fCorta(lim)}` : "Enlace creado"); }
+  else if (act === "portal-renovar") confirmar("¿Cambiar el enlace de los novios?", "El enlace actual dejará de funcionar y tendrás que mandarles el nuevo. Lo que ya han rellenado se conserva.", "Cambiar enlace", async () => { if (await portalGestionar("renovar")) toast("Enlace nuevo creado. Envíaselo a los novios"); });
+  else if (act === "portal-desactivar") confirmar("¿Desactivar el enlace?", "Los novios no podrán abrirlo hasta que lo vuelvas a activar. Lo que ya han rellenado se conserva.", "Desactivar", () => portalGestionar("desactivar"));
+  else if (act === "portal-activar") await portalGestionar("activar");
+  else if (act === "portal-pasar") {
+    const r = portal.filas[b.id]; if (!r) return true;
+    const P = r.data || {}, cambios = portalCambios(b, P), nuevas = portalCanciones(b, P);
+    fichaDe(b);
+    for (const [path, , v] of cambios) setPath(b, path, v);
+    b.peticiones.push(...nuevas);
+    guardarBoda(b); render();
+    toast(`Pasado a la ficha: ${cambios.length} ${cambios.length === 1 ? "dato" : "datos"} y ${nuevas.length} ${nuevas.length === 1 ? "canción" : "canciones"}`);
+  }
+  return true;
+}
+document.addEventListener("change", e => { if (e.target.id === "portal-hasta" && editaOficina()) portalGestionar("hasta", e.target.value || null).then(r => r && toast(r.hasta ? `Plazo hasta el ${fCorta(r.hasta)}` : "Sin fecha límite")); });
 document.addEventListener("change", e => { if (e.target.id !== "fichafile") return; const f = e.target.files[0], id = e.target.dataset.boda; e.target.value = ""; if (f && id) importarFormulario(f, id); });
 
 /* --- Base de datos (solo administradores): ver las tablas tal como están en Supabase, exportarlas y hacer copias --- */
@@ -3155,6 +3278,7 @@ document.addEventListener("click", async e => {
   if (await accionSeg(act, el)) return;
   if (await accionDb(act, el)) return;
   if (accionDisp(act, el)) return;
+  if (await accionPortal(act, el)) return;
   if (accionLlamadas(act, el) || accionReuniones(act, el) || accionGcal(act) || accionFicha(act)) return;
   if (accionPdf(act, el, b)) return;
   switch (act) {
